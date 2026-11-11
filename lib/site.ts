@@ -33,12 +33,21 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { href: "/", label: "Home" },
-  { href: "/services", label: "Products & Services" },
-  { href: "/demos", label: "Demos" },
-  { href: "/about", label: "About Us" },
-  { href: "/contact", label: "Contact Us" },
+  { href: "/solutions", label: "Solutions" },
+  { href: "/services", label: "Services" },
+  { href: "/demos", label: "Live Demos" },
+  { href: "/blog", label: "Insights" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ] as const;
+
+// Primary conversion offer, used by the nav, homepage and sticky mobile bar.
+export const PRIMARY_CTA = { href: "/contact?type=demo", label: "Get a Free Demo" } as const;
+
+// Real client testimonials ONLY, each with the client's written permission.
+// The homepage testimonial section stays hidden while this list is empty —
+// never add placeholder or invented quotes here.
+export const TESTIMONIALS: { quote: string; name: string; role: string; company?: string; result?: string }[] = [];
 
 export const INDUSTRIES = [
   "Real estate",

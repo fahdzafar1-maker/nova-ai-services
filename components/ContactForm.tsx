@@ -23,9 +23,10 @@ function validate(f: Record<string, string | boolean>): Errors {
 export function ContactForm({ services }: { services: Option[] }) {
   const params = useSearchParams();
   const preService = services.find((s) => s.value === params.get("service"))?.label ?? "";
-  const isConsult = params.get("type") === "consultation";
+  const isDemo = params.get("type") === "demo";
+  const isConsult = isDemo || params.get("type") === "consultation";
   const [f, setF] = useState<Record<string, string | boolean>>({
-    name: "", email: "", phone: "", company: "", service: preService || (isConsult ? "Free consultation" : ""), budget: "", message: "", consent: false, website: "",
+    name: "", email: "", phone: "", company: "", service: preService || (isDemo ? "Free custom demo" : isConsult ? "Free consultation" : ""), budget: "", message: "", consent: false, website: "",
   });
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -55,7 +56,7 @@ export function ContactForm({ services }: { services: Option[] }) {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...f, kind: isConsult || f.service === "Free consultation" ? "consultation" : "inquiry", startedAt: started.current ?? undefined }),
+        body: JSON.stringify({ ...f, kind: isConsult || f.service === "Free consultation" || f.service === "Free custom demo" ? "consultation" : "inquiry", startedAt: started.current ?? undefined }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok && data.reference) {
@@ -100,6 +101,7 @@ export function ContactForm({ services }: { services: Option[] }) {
           <label htmlFor="f-service" className="label">Service of interest *</label>
           <select id="f-service" className="field" value={String(f.service)} onChange={(e) => set("service", e.target.value)} {...aria("service")}>
             <option value="">Choose a service…</option>
+            <option>Free custom demo</option>
             <option>Free consultation</option>
             {services.map((s) => <option key={s.value} value={s.label}>{s.label}</option>)}
             <option>Something else</option>
