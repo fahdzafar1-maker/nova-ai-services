@@ -9,8 +9,10 @@ import { DemoCard } from "@/components/DemoCard";
 import { Icon } from "@/components/Icon";
 import { LeakCalculator } from "@/components/home/LeakCalculator";
 import { MobileCtaBar } from "@/components/home/MobileCtaBar";
+import { Faq, faqJsonLd, type FaqItem } from "@/components/Faq";
 import { SITE, PRIMARY_CTA, TESTIMONIALS } from "@/lib/site";
 import { getDemos } from "@/lib/data";
+import { PLANS, usd } from "@/lib/pricing";
 
 export const revalidate = 300;
 
@@ -79,7 +81,7 @@ const PROCESS = [
   { n: "04", title: "Launch & improve", text: "Go live with monitoring and error alerts. We review conversations and keep improving answers." },
 ];
 
-const FAQS: { q: string; a: string; privacy?: boolean }[] = [
+const FAQS: FaqItem[] = [
   { q: "Will an AI agent sound robotic or annoy my customers?", a: "No. Agents use natural voices and conversational language in your brand's tone, and they are set up to keep answers short and helpful. You test every flow before it goes live, and you can listen to our voice demos right now to judge for yourself." },
   { q: "What if it gives a customer a wrong answer?", a: "Agents answer only from information you approve, such as your services, hours, policies and the prices you choose to publish. When a question is outside that, the agent takes the customer's details and hands over to your team with the full conversation instead of guessing." },
   { q: "I'm not technical. How much work is this for me?", a: "Very little. We collect your information in writing, build and connect everything, and test it with you. Your part is answering our questions and approving the result." },
@@ -87,7 +89,7 @@ const FAQS: { q: string; a: string; privacy?: boolean }[] = [
   { q: "How long until it's live?", a: "The timeline is part of your written quote and depends on scope. We build in stages and share progress demos, so you see working pieces early rather than waiting for one big reveal." },
   { q: "Does it work with my calendar, CRM and current tools?", a: "Usually, yes. We connect to common calendars, CRMs, Google Sheets, Airtable, Supabase, WhatsApp and email, and build custom integrations with n8n when needed. Tell us your tools in the demo request and we'll confirm." },
   { q: "You're based in Pakistan. Will time zones be a problem?", a: `We work async-first with written updates and recorded demos, which is how we already serve ${SITE.stats[1].value} international clients on monthly services. And once launched, your AI agents work in your time zone, around the clock.` },
-  { q: "What about my customers' data?", a: "We build security-conscious systems with access controls, collect only what the workflow needs, and keep your data in your own accounts where possible.", privacy: true },
+  { q: "What about my customers' data?", a: "We build security-conscious systems with access controls, collect only what the workflow needs, and keep your data in your own accounts where possible.", link: { href: "/privacy", label: "Read the privacy policy" } },
   { q: "What happens after launch?", a: "We monitor your workflows with error alerts, review early conversations to close gaps, and offer ongoing monthly support so the system keeps improving as your business changes." },
 ];
 
@@ -110,11 +112,7 @@ export default async function Home() {
       areaServed: "Worldwide",
       knowsAbout: ["AI automation", "AI voice receptionist", "WhatsApp chatbot", "n8n workflow automation", "CRM automation"],
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-    },
+    faqJsonLd(FAQS),
   ];
 
   return (
@@ -132,7 +130,7 @@ export default async function Home() {
               <p className="eyebrow">AI receptionists & automation for service businesses</p>
             </Reveal>
             <Reveal delay={0.05}>
-              <h1 className="h-display mt-5 text-[40px] leading-[1.04] sm:text-6xl lg:text-[64px]">
+              <h1 className="h-display mt-6 text-display-xl">
                 Answer every lead in seconds.{" "}
                 <span className="text-gradient">Book more customers</span> while you sleep.
               </h1>
@@ -145,8 +143,8 @@ export default async function Home() {
             </Reveal>
             <Reveal delay={0.18}>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={PRIMARY_CTA.href} className="btn-primary !px-6 !py-3.5 text-[15px]">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
-                <Link href="/demos" className="btn-ghost !px-6 !py-3.5 text-[15px]"><Icon name="play" className="h-4 w-4 text-cyan" /> Try a live demo</Link>
+                <Link href={PRIMARY_CTA.href} className="btn-primary btn-lg">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
+                <Link href="/demos" className="btn-ghost btn-lg"><span className="live-dot" aria-hidden="true" /> Try a live demo</Link>
               </div>
               <p className="mt-3 text-sm text-silver-400">Free and no obligation. We usually reply within one business day.</p>
             </Reveal>
@@ -170,7 +168,7 @@ export default async function Home() {
       </section>
 
       {/* 3 · PROBLEM — name the pain in the visitor's own words */}
-      <section className="wrap mt-28">
+      <section className="wrap section">
         <SectionHeading center eyebrow="Sound familiar?" title={<>You're not short of leads. <span className="text-gradient">You're losing them.</span></>} intro="Most service businesses don't need more enquiries. They need to stop letting the ones they already get slip away." />
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PAINS.map((p, i) => (
@@ -186,25 +184,25 @@ export default async function Home() {
       </section>
 
       {/* 4 · COST OF INACTION — the visitor quantifies their own problem */}
-      <section className="wrap mt-28" id="calculator">
+      <section className="wrap section" id="calculator">
         <SectionHeading eyebrow="Do the maths" title="What are missed and slow replies costing you?" intro="Move the sliders to match your business. It takes ten seconds and the number is usually bigger than people expect." />
         <Reveal className="mt-10"><LeakCalculator /></Reveal>
       </section>
 
       {/* 5 · SOLUTION — outcomes first, technology second */}
-      <section className="relative mt-28 overflow-hidden border-y border-white/[0.06] bg-night-900/60 py-24">
+      <section className="section relative overflow-hidden border-y border-white/[0.06] bg-night-900/60 py-24">
         <div className="grid-bg absolute inset-0 opacity-50" />
         <div className="wrap relative">
           <SectionHeading center eyebrow="The fix" title={<>An AI front desk that <span className="text-gradient">never clocks out</span></>} intro="One connected system that answers, books, follows up and reports, so your team only handles the conversations that need a human." />
           <div className="mt-14 grid gap-4 md:grid-cols-2">
             {OUTCOMES.map((o, i) => (
               <Reveal key={o.title} delay={i * 0.06}>
-                <Link href={o.href} className="card group flex h-full gap-5 p-6 transition hover:border-cyan/30 sm:p-7">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-cyan/30 bg-night-950 text-cyan shadow-glow"><Icon name={o.icon} className="h-6 w-6" /></span>
+                <Link href={o.href} className="card group flex h-full gap-5 p-6 sm:p-7">
+                  <span className="icon-tile !h-12 !w-12"><Icon name={o.icon} className="h-6 w-6" strokeWidth={1.5} /></span>
                   <span>
                     <span className="block font-display text-xl font-semibold text-white">{o.title}</span>
                     <span className="mt-2 block text-sm leading-relaxed text-silver-400">{o.text}</span>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-cyan">{o.link} <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-1" /></span>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-electric-300 transition group-hover:text-white">{o.link} <Icon name="arrow" className="h-4 w-4 transition duration-250 ease-spring group-hover:translate-x-1" /></span>
                   </span>
                 </Link>
               </Reveal>
@@ -214,7 +212,7 @@ export default async function Home() {
       </section>
 
       {/* 6 · PROOF BY DEMO — let them experience it */}
-      <section className="wrap mt-28">
+      <section className="wrap section">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <SectionHeading eyebrow="Don't imagine it" title="Try the real thing in under a minute" intro="Interactive demos of systems we build: call the voice receptionist, chat with the WhatsApp agent, watch a lead flow into the CRM. Every demo uses synthetic sample data." />
           <Link href="/demos" className="btn-ghost shrink-0">All {demos.length} demos <Icon name="arrow" className="h-4 w-4" /></Link>
@@ -225,13 +223,13 @@ export default async function Home() {
       </section>
 
       {/* 7 · INDUSTRIES — self-identification, routes to SEO landing pages */}
-      <section className="wrap mt-28">
+      <section className="wrap section">
         <SectionHeading eyebrow="Built for your industry" title="Businesses that talk to customers all day" intro="Pick your industry to see the exact problems we solve, how the system works and what it connects to." />
         <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {INDUSTRY_LINKS.map((ind, i) => (
             <Reveal key={ind.href} delay={i * 0.04}>
-              <Link href={ind.href} className="group flex h-full items-start gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.025] p-5 transition hover:border-cyan/30 hover:bg-white/[0.04]">
-                <Icon name={ind.icon} className="mt-0.5 h-5 w-5 shrink-0 text-electric-400" />
+              <Link href={ind.href} className="group flex h-full items-start gap-4 card p-5">
+                <span className="icon-tile !h-10 !w-10"><Icon name={ind.icon} className="h-5 w-5" strokeWidth={1.5} /></span>
                 <span className="flex-1">
                   <span className="block font-semibold text-white">{ind.label}</span>
                   <span className="mt-1 block text-sm text-silver-400">{ind.text}</span>
@@ -241,11 +239,11 @@ export default async function Home() {
             </Reveal>
           ))}
         </div>
-        <p className="mt-5 text-sm text-silver-400">Different industry? <Link href="/solutions" className="font-semibold text-cyan hover:underline">See all solutions</Link> or <Link href={PRIMARY_CTA.href} className="font-semibold text-cyan hover:underline">tell us what you need</Link>.</p>
+        <p className="mt-5 text-sm text-silver-400">Different industry? <Link href="/solutions" className="link">See all solutions</Link> or <Link href={PRIMARY_CTA.href} className="link">tell us what you need</Link>.</p>
       </section>
 
       {/* 8 · COMPARISON — frame the decision against the real alternatives */}
-      <section className="wrap mt-28">
+      <section className="wrap section">
         <SectionHeading center eyebrow="Compare your options" title="Why not just hire someone, or build a chatbot yourself?" />
         <Reveal className="mt-12">
           <div className="overflow-x-auto rounded-2xl border border-white/[0.07]">
@@ -255,7 +253,9 @@ export default async function Home() {
                 <tr className="bg-white/[0.03]">
                   <th scope="col" className="p-4 font-medium text-silver-600"><span className="sr-only">Feature</span></th>
                   {COMPARE.cols.map((c, i) => (
-                    <th key={c} scope="col" className={`p-4 font-display text-base font-semibold ${i === 2 ? "bg-electric/15 text-white" : "text-silver"}`}>{c}</th>
+                    <th key={c} scope="col" className={`p-4 align-bottom font-display text-base font-semibold ${i === 2 ? "border-t-2 border-champagne/70 bg-electric/15 text-white" : "text-silver"}`}>
+                      {i === 2 && <span className="badge-premium mb-2 flex w-fit">Recommended</span>}{c}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -274,10 +274,11 @@ export default async function Home() {
             </table>
           </div>
         </Reveal>
+        <p className="mt-6 text-center text-sm text-silver-400">Transparent plans from {usd(PLANS[0].setup!)} setup. <Link href="/ai-front-desk#pricing" className="link">See AI Front Desk pricing <Icon name="arrow" className="h-4 w-4" /></Link></p>
       </section>
 
       {/* 9 · SOCIAL PROOF & CREDIBILITY — testimonials render only when real ones exist */}
-      <section className="wrap mt-28">
+      <section className="wrap section">
         {TESTIMONIALS.length > 0 && (
           <div className="mb-16">
             <SectionHeading center eyebrow="Client results" title="What our clients say" />
@@ -299,7 +300,7 @@ export default async function Home() {
           {TRUST.map((t, i) => (
             <Reveal key={t.title} delay={i * 0.05}>
               <div className="card h-full p-6">
-                <Icon name={t.icon} className="h-6 w-6 text-cyan" />
+                <span className="grid h-11 w-11 place-items-center rounded-xl border border-champagne/25 bg-champagne/[0.06] text-champagne"><Icon name={t.icon} className="h-5 w-5" strokeWidth={1.5} /></span>
                 <h3 className="mt-4 font-display text-lg font-semibold text-white">{t.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-silver-400">{t.text}</p>
               </div>
@@ -315,11 +316,11 @@ export default async function Home() {
       </section>
 
       {/* 10 · PROCESS — make the next step feel small and safe */}
-      <section className="wrap mt-28">
+      <section className="wrap section">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <SectionHeading eyebrow="How we work" title="From free demo to live system, without surprises" intro="You always know what is being built, what it costs and when it goes live. We work async-first, with written updates and recorded demos." />
-            <Link href={PRIMARY_CTA.href} className="btn-primary mt-8 !px-6 !py-3.5">Start with step 1, free <Icon name="arrow" className="h-4 w-4" /></Link>
+            <Link href={PRIMARY_CTA.href} className="btn-primary btn-lg mt-8">Start with step 1, free <Icon name="arrow" className="h-4 w-4" /></Link>
           </div>
           <ol className="grid gap-4 sm:grid-cols-2">
             {PROCESS.map((p, i) => (
@@ -336,35 +337,24 @@ export default async function Home() {
       </section>
 
       {/* 11 · FAQ — answer objections before they become reasons to leave */}
-      <section className="wrap mt-28" id="faq">
+      <section className="wrap section" id="faq">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <SectionHeading eyebrow="Questions" title="Straight answers before you decide" intro="Can't find yours? Ask Nova, our AI assistant in the corner, or message us on WhatsApp." />
             <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-ghost mt-8"><Icon name="whatsapp" className="h-4 w-4 text-emerald-300" /> Ask on WhatsApp</a>
           </div>
-          <div className="space-y-3">
-            {FAQS.map((f) => (
-              <details key={f.q} className="group card p-0 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 font-semibold text-white">
-                  {f.q}
-                  <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/10 text-cyan transition group-open:rotate-45">+</span>
-                </summary>
-                <p className="px-5 pb-5 text-sm leading-relaxed text-silver-400">
-                  {f.a}{f.privacy && <> <Link href="/privacy" className="text-cyan hover:underline">Read the privacy policy</Link>.</>}
-                </p>
-              </details>
-            ))}
-          </div>
+          <Faq items={FAQS} />
         </div>
       </section>
 
       {/* 12 · FINAL CTA — restate the stakes, repeat the offer, remove the risk */}
-      <section className="wrap mt-28">
+      <section className="wrap section">
         <div className="relative overflow-hidden rounded-3xl border border-cyan/20 bg-gradient-to-br from-electric/25 via-night-800 to-night-900 p-8 sm:p-14">
           <NeuralBg density={24} className="opacity-60" />
           <div className="relative grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
             <div>
-              <h2 className="h-display text-3xl sm:text-[42px] sm:leading-[1.1]">Every unanswered message is a customer choosing someone else.</h2>
+              <span className="badge-premium">Free custom demo · no obligation</span>
+              <h2 className="h-display mt-5 text-display-md">Every unanswered message is a customer choosing someone else.</h2>
               <p className="mt-4 max-w-xl text-silver">Tell us about your business. We'll show you a demo of how an AI front desk would work for you, plus a fixed quote. No obligation, no pressure.</p>
               <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-silver">
                 {["Free custom demo", "Fixed price before work starts", "A reply, usually within one business day"].map((t) => (
@@ -373,8 +363,8 @@ export default async function Home() {
               </ul>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
-              <Link href={PRIMARY_CTA.href} className="btn-primary !px-6 !py-3.5">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
-              <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-ghost !px-6 !py-3.5"><Icon name="whatsapp" className="h-4 w-4 text-emerald-300" /> WhatsApp us</a>
+              <Link href={PRIMARY_CTA.href} className="btn-primary btn-lg">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
+              <a href={SITE.whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-ghost btn-lg"><Icon name="whatsapp" className="h-4 w-4 text-emerald-300" /> WhatsApp us</a>
             </div>
           </div>
         </div>

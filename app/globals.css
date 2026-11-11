@@ -2,13 +2,25 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─────────────────────────────────────────────────────────────
+   Visual identity: "Midnight & Platinum"  (docs/DESIGN_SYSTEM.md)
+   Calm, precise, premium. Depth from light and hairlines, not neon.
+   ───────────────────────────────────────────────────────────── */
 :root {
-  --bg: #030b1e;
-  --ink: #eaf2ff;
-  --muted: #93a4bf;
-  --line: rgba(148, 179, 230, 0.14);
-  --electric: #2b8fff;
-  --cyan: #3dd8ff;
+  --bg: #040814;
+  --ink: #EEF2F8;
+  --muted: #8E9AB0;
+  --line: rgba(160, 180, 215, 0.12);
+  --line-strong: rgba(160, 180, 215, 0.22);
+  --electric: #3D8BFF;
+  --cyan: #4FD8F7;
+  --champagne: #D9BF8C;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-fast: 150ms;
+  --dur: 250ms;
+  --dur-slow: 400ms;
+  color-scheme: dark;
 }
 
 html { scroll-behavior: smooth; }
@@ -17,41 +29,115 @@ body {
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  font-feature-settings: "ss01", "cv11";
 }
-::selection { background: rgba(61, 216, 255, 0.3); }
+/* Film-grain texture: adds tactile depth to large dark surfaces (luxury print feel). */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .035; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection { background: rgba(61, 139, 255, 0.35); color: #fff; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
 
 @layer components {
+  /* ── Layout ─────────────────────────────────────────────── */
   .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .eyebrow { @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-cyan; }
-  .eyebrow::before { content: ""; @apply h-px w-6 bg-gradient-to-r from-transparent to-cyan; }
+  .section { @apply mt-28 lg:mt-36; }
+  .hairline { @apply h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent; }
+
+  /* ── Typography ─────────────────────────────────────────── */
+  .eyebrow { @apply inline-flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.24em] text-champagne; }
+  .eyebrow::before { content: ""; @apply h-px w-7 bg-gradient-to-r from-transparent to-champagne/80; }
   .h-display { @apply font-display font-semibold tracking-[-0.03em] text-white; }
-  .text-gradient { @apply bg-gradient-to-r from-white via-cyan-300 to-electric-400 bg-clip-text text-transparent; }
+  /* Accent words inside headlines: editorial serif italic with a platinum-to-blue light. */
+  .text-gradient {
+    @apply bg-gradient-to-r from-white via-electric-300 to-electric-400 bg-clip-text pr-[0.06em] font-serif font-normal italic tracking-[-0.01em] text-transparent;
+    font-size: 1.08em; line-height: 0.9;
+  }
+  .lede { @apply text-lg leading-relaxed text-silver-400; }
+  .kicker { @apply font-mono text-[11px] uppercase tracking-[0.2em] text-silver-600; }
+
+  /* ── Surfaces ───────────────────────────────────────────── */
   .glass {
     @apply rounded-2xl border border-white/[0.08] bg-white/[0.035] backdrop-blur-xl;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 24px 60px -30px rgba(0,0,0,.7);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 24px 60px -30px rgba(0,0,0,.7);
   }
+  /* Card: hairline border, top-edge highlight, and a soft spotlight that follows the cursor
+     (position set by <Spotlight/>). The light sits behind content via isolation + z-index:-1. */
   .card {
-    @apply rounded-2xl border border-white/[0.07] bg-gradient-to-b from-night-800/80 to-night-900/80;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 24px 50px -30px rgba(0,0,0,.8);
+    @apply relative isolate rounded-2xl border border-white/[0.07] bg-gradient-to-b from-night-800/80 to-night-900/80 shadow-card;
+    transition: border-color var(--dur-slow) var(--ease-out), box-shadow var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
   }
+  .card::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 0%), rgba(61,139,255,.11), transparent 45%);
+    transition: opacity var(--dur-slow) var(--ease-out);
+  }
+  .card:hover::before { opacity: 1; }
+  a.card:hover, .card-hover:hover { @apply -translate-y-0.5 border-electric/25 shadow-lift; }
+  .panel { @apply relative overflow-hidden rounded-3xl border border-white/[0.08] bg-night-900/70 shadow-card; }
+  .icon-tile { @apply grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-electric/25 bg-electric/[0.08] text-electric-300; box-shadow: inset 0 1px 0 rgba(255,255,255,.06); }
+
+  /* ── Buttons ────────────────────────────────────────────── */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-200
+    @apply relative isolate inline-flex select-none items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-xl px-5 py-3 text-sm font-semibold
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan focus-visible:ring-offset-2 focus-visible:ring-offset-night-950
            disabled:cursor-not-allowed disabled:opacity-60;
+    transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out), background-color var(--dur), border-color var(--dur), color var(--dur);
   }
+  .btn:active:not(:disabled) { transform: translateY(0) scale(.97); transition-duration: 80ms; }
+  .btn svg { transition: transform var(--dur) var(--ease-spring); }
+  .btn:hover svg:last-child:not(:first-child) { transform: translateX(3px); }
+  /* Primary: the one action per view. Deep electric (white text ≥ 4.5:1), inner highlight, sheen sweep on hover. */
   .btn-primary {
-    @apply btn bg-gradient-to-r from-electric to-electric-600 text-white hover:-translate-y-0.5;
-    box-shadow: 0 10px 30px -10px rgba(43,143,255,.7), inset 0 1px 0 rgba(255,255,255,.25);
+    @apply btn bg-electric-600 text-white hover:-translate-y-0.5;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 55%);
+    box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 0 0 1px rgba(61,139,255,.6), 0 10px 28px -10px rgba(61,139,255,.75);
   }
-  .btn-ghost { @apply btn border border-white/15 bg-white/[0.03] text-white hover:border-cyan/60 hover:bg-white/[0.06]; }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-120%);
+    background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.28) 50%, transparent 70%);
+    transition: transform 700ms var(--ease-out);
+  }
+  .btn-primary:hover::after { transform: translateX(120%); }
+  .btn-primary:hover { box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 0 0 1px rgba(106,166,255,.8), 0 16px 36px -12px rgba(61,139,255,.9); }
+  /* Secondary: quiet hairline; brightens on hover. */
+  .btn-ghost { @apply btn border border-white/15 bg-white/[0.03] text-white backdrop-blur hover:border-white/30 hover:bg-white/[0.07]; }
+  /* Premium: reserved for guarantees / flagship offers. Champagne hairline, never filled. */
+  .btn-premium { @apply btn border border-champagne/40 bg-champagne/[0.06] text-champagne-300 hover:border-champagne/70 hover:bg-champagne/[0.1]; }
+  .btn-lg { @apply px-6 py-3.5 text-[15px]; }
+  /* Text link with an underline that draws in from the left. */
+  .link {
+    @apply inline-flex items-center gap-1.5 font-semibold text-electric-300;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--dur-slow) var(--ease-out), color var(--dur);
+  }
+  .link:hover { background-size: 100% 1px; @apply text-white; }
+
+  /* ── Badges ─────────────────────────────────────────────── */
   .chip { @apply inline-flex items-center rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-silver; }
-  .field { @apply w-full rounded-xl border border-white/10 bg-night-950/70 px-4 py-3 text-sm text-white placeholder:text-silver-600
-                 focus:border-cyan/70 focus:outline-none focus:ring-2 focus:ring-cyan/20 transition; }
+  .badge-premium { @apply inline-flex items-center gap-1.5 rounded-full border border-champagne/30 bg-champagne/[0.08] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-champagne-300; }
+  .live-dot { @apply relative inline-block h-2 w-2 rounded-full bg-success; }
+  .live-dot::after { content: ""; @apply absolute inset-0 animate-pulseRing rounded-full bg-success; }
+
+  /* ── Forms ──────────────────────────────────────────────── */
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-night-950/70 px-4 py-3 text-sm text-white placeholder:text-silver-600
+           hover:border-white/20 focus:border-electric/70 focus:outline-none;
+    transition: border-color var(--dur), box-shadow var(--dur), background-color var(--dur);
+  }
+  .field:focus { box-shadow: 0 0 0 4px rgba(61,139,255,.16), 0 0 24px -6px rgba(61,139,255,.45); @apply bg-night-900; }
+  .field[aria-invalid="true"] { @apply border-danger/70; box-shadow: 0 0 0 4px rgba(251,113,133,.12); }
   .label { @apply mb-1.5 block text-xs font-semibold tracking-wide text-silver; }
+  .hint { @apply mt-1.5 text-xs text-silver-600; }
+
+  /* ── Decorative ─────────────────────────────────────────── */
   .grid-bg {
     background-image:
-      linear-gradient(rgba(120,170,255,.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(120,170,255,.06) 1px, transparent 1px);
+      linear-gradient(rgba(140,170,230,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(140,170,230,.05) 1px, transparent 1px);
     background-size: 56px 56px;
     mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
   }

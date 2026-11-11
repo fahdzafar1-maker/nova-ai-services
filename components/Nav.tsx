@@ -18,7 +18,7 @@ export function Nav() {
   }, []);
   const active = (href: string) => path.startsWith(href);
   return (
-    <header className={`sticky top-0 z-50 transition-all ${scrolled ? "border-b border-white/[0.06] bg-night-950/80 backdrop-blur-xl" : "bg-transparent"}`}>
+    <header className={`sticky top-0 z-50 transition-all ${scrolled ? "border-b border-white/[0.06] bg-night-950/75 backdrop-blur-xl backdrop-saturate-150" : "bg-transparent"}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-night-950">Skip to content</a>
       <nav className="wrap flex h-[72px] items-center gap-6" aria-label="Main">
         <Logo />
@@ -28,7 +28,7 @@ export function Nav() {
               <Link href={n.href} aria-current={active(n.href) ? "page" : undefined}
                 className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition ${active(n.href) ? "text-white" : "text-silver-400 hover:text-white"}`}>
                 {n.label}
-                {active(n.href) && <span className="absolute inset-x-3 -bottom-0.5 h-px bg-gradient-to-r from-transparent via-cyan to-transparent" />}
+                {active(n.href) && <span className="absolute inset-x-3 -bottom-0.5 h-px bg-gradient-to-r from-transparent via-electric-400 to-transparent" />}
               </Link>
             </li>
           ))}

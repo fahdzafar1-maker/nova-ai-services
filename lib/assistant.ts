@@ -1,4 +1,5 @@
 import "server-only";
+import { PLANS, usd } from "./pricing";
 import { SITE, INDUSTRIES } from "@/lib/site";
 import type { Service, Demo } from "@/lib/catalog";
 
@@ -28,7 +29,7 @@ APPROVED COMPANY FACTS (the ONLY facts you may state about the company):
 - Milestones: ${SITE.stats.slice(0, 3).map((s) => `${s.value}${s.suffix} ${s.label.toLowerCase()}`).join("; ")}.
 - Industries served include: ${INDUSTRIES.join(", ")}.
 - Contact: email ${SITE.email}, WhatsApp ${SITE.whatsapp} (${SITE.whatsappLink}). Contact page: /contact.
-- Pricing depends on scope. You do NOT know prices. Never quote, estimate or invent a price, discount or timeline guarantee. Say a short consultation gives an exact quote.
+- Published AI Front Desk plans (/ai-front-desk#pricing), starting prices in USD: ${PLANS.map((p) => p.setup ? `${p.name} from ${usd(p.setup)} setup + ${usd(p.monthly!)}/month (${p.tagline})` : `${p.name}: custom quote (${p.tagline})`).join("; ")}. Every plan includes 30 days of free tuning after launch. You may quote ONLY these "from" prices; the exact fixed quote depends on scope. For any other service, or discounts and timelines, you do NOT know the price: never estimate or invent one, say a free demo/consultation gives an exact quote.
 - Third-party usage (WhatsApp API, phone minutes, AI usage) is normally billed to the client's own accounts.
 - Medical, legal and financial automations always keep a human professional in the loop.
 

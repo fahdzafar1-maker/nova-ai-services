@@ -1,11 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { SITE } from "@/lib/site";
+import { Spotlight } from "@/components/Spotlight";
 
-// Self-hosted variable fonts (faster, private, no third-party request).
+// Self-hosted fonts (next/font downloads Google fonts at build time; visitors never request Google).
+// Sora = display, Geist = body/UI, Instrument Serif italic = accent words, Geist Mono = data & labels.
 const display = localFont({ src: "./fonts/sora.woff2", variable: "--font-display", weight: "100 800", display: "swap" });
-const body = localFont({ src: "./fonts/inter.woff2", variable: "--font-body", weight: "100 900", display: "swap" });
+const body = Geist({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -21,12 +26,12 @@ export const metadata: Metadata = {
   other: { "facebook-domain-verification": "u6lp1a1d9yuhepr5euvox956bkrv7a" },
 };
 
-export const viewport: Viewport = { themeColor: "#030B1E", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#040814", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body className="min-h-screen font-sans">{children}</body>
+    <html lang="en" className={`${display.variable} ${body.variable} ${serif.variable} ${mono.variable}`}>
+      <body className="min-h-screen font-sans">{children}<Spotlight /></body>
     </html>
   );
 }

@@ -3,6 +3,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { BUDGETS, SITE } from "@/lib/site";
+import { PLANS } from "@/lib/pricing";
 import { Icon } from "./Icon";
 import { track } from "@/lib/track";
 
@@ -23,10 +24,11 @@ function validate(f: Record<string, string | boolean>): Errors {
 export function ContactForm({ services }: { services: Option[] }) {
   const params = useSearchParams();
   const preService = services.find((s) => s.value === params.get("service"))?.label ?? "";
-  const isDemo = params.get("type") === "demo";
+  const plan = PLANS.find((p) => p.id === params.get("plan"));
+  const isDemo = !!plan || params.get("type") === "demo";
   const isConsult = isDemo || params.get("type") === "consultation";
   const [f, setF] = useState<Record<string, string | boolean>>({
-    name: "", email: "", phone: "", company: "", service: preService || (isDemo ? "Free custom demo" : isConsult ? "Free consultation" : ""), budget: "", message: "", consent: false, website: "",
+    name: "", email: "", phone: "", company: "", service: preService || (isDemo ? "Free custom demo" : isConsult ? "Free consultation" : ""), budget: "", message: plan ? `I'm interested in the AI Front Desk ${plan.name} plan. ` : "", consent: false, website: "",
   });
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");

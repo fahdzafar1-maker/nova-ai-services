@@ -36,6 +36,7 @@ export const NAV = [
   { href: "/solutions", label: "Solutions" },
   { href: "/services", label: "Services" },
   { href: "/demos", label: "Live Demos" },
+  { href: "/ai-front-desk", label: "Pricing" },
   { href: "/blog", label: "Insights" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
