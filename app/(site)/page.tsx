@@ -307,6 +307,7 @@ export default async function Home() {
             </Reveal>
           ))}
         </div>
+        <p className="mt-8 text-center text-sm text-silver-400">See how we think and build: <Link href="/work" className="link">Read the case studies <Icon name="arrow" className="h-4 w-4" /></Link></p>
         <div className="mt-10 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-silver-600">Built on tools you can trust</p>
           <ul className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-2">
