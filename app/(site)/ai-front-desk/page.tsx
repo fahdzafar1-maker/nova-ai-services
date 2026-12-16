@@ -113,32 +113,24 @@ export default function AiFrontDeskPage() {
         <div className="grid-bg absolute inset-0" />
         <NeuralBg density={22} className="opacity-70" />
         <div className="wrap relative pb-20 pt-16 text-center sm:pt-24">
-          <Reveal><p className="eyebrow justify-center">AI Front Desk · done for you</p></Reveal>
-          <Reveal delay={0.05}>
-            <h1 className="h-display mx-auto mt-6 max-w-5xl text-display-xl">
-              A front desk that answers every enquiry, <span className="text-gradient">books the job</span> and never takes a day off.
-            </h1>
-          </Reveal>
-          <Reveal delay={0.12}>
-            <p className="lede mx-auto mt-6 max-w-2xl text-silver">
-              We design, build and run an AI receptionist across your phone, WhatsApp and website. It answers in seconds, qualifies
-              the customer, books a real slot in your calendar and follows up, so no enquiry you paid for goes to waste.
-            </p>
-          </Reveal>
-          <Reveal delay={0.18}>
-            <div className="mt-9 flex flex-wrap justify-center gap-3">
-              <Link href={PRIMARY_CTA.href} className="btn-primary btn-lg">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
-              <a href="#pricing" className="btn-ghost btn-lg">See plans & pricing</a>
-            </div>
-            <p className="mt-4 text-sm text-silver-400">Plans from {usd(launch.setup!)} setup. Free demo first, no obligation.</p>
-          </Reveal>
-          <Reveal delay={0.24}>
-            <ul className="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm text-silver-400">
-              {[["check", "30-day tuning included"], ["calendar", "Books into your real calendar"], ["user", "Human handoff built in"], ["globe", `${SITE.stats[1].value} international clients on monthly plans`]].map(([i, t]) => (
-                <li key={t} className="flex items-center gap-2"><Icon name={i} className="h-4 w-4 text-champagne" />{t}</li>
-              ))}
-            </ul>
-          </Reveal>
+          <p className="eyebrow justify-center">AI Front Desk · done for you</p>
+          <h1 className="h-display mx-auto mt-6 max-w-5xl text-display-xl">
+            A front desk that answers every enquiry, <span className="text-gradient">books the job</span> and never takes a day off.
+          </h1>
+          <p className="lede mx-auto mt-6 max-w-2xl text-silver">
+            We design, build and run an AI receptionist across your phone, WhatsApp and website. It answers in seconds, qualifies
+            the customer, books a real slot in your calendar and follows up, so no enquiry you paid for goes to waste.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Link href={PRIMARY_CTA.href} className="btn-primary btn-lg">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
+            <a href="#pricing" className="btn-ghost btn-lg">See plans & pricing</a>
+          </div>
+          <p className="mt-4 text-sm text-silver-400">Plans from {usd(launch.setup!)} setup. Free demo first, no obligation.</p>
+          <ul className="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3 text-sm text-silver-400">
+            {[["check", "30-day tuning included"], ["calendar", "Books into your real calendar"], ["user", "Human handoff built in"], ["globe", `${SITE.stats[1].value} international clients on monthly plans`]].map(([i, t]) => (
+              <li key={t} className="flex items-center gap-2"><Icon name={i} className="h-4 w-4 text-champagne" />{t}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -172,15 +164,13 @@ export default function AiFrontDeskPage() {
             <p className="kicker">Example: how a late-night enquiry is handled</p>
             <ol className="relative mt-6 space-y-4 before:absolute before:bottom-6 before:left-[19px] before:top-6 before:w-px before:bg-gradient-to-b before:from-electric/60 before:via-electric/20 before:to-transparent">
               {FLOW.map((f, i) => (
-                <Reveal key={f.title} delay={i * 0.05}>
-                  <li className="relative flex gap-5">
-                    <span className="relative z-10 mt-4 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-electric/30 bg-night-950 font-mono text-xs text-electric-300">{i + 1}</span>
-                    <div className="card flex-1 p-5">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-champagne">{f.time}</p>
-                      <h3 className="mt-1 font-display text-base font-semibold text-white">{f.title}</h3>
-                      <p className="mt-1 text-sm text-silver-400">{f.text}</p>
-                    </div>
-                  </li>
+                <Reveal as="li" key={f.title} delay={i * 0.05} className="relative flex gap-5">
+                  <span className="relative z-10 mt-4 grid h-10 w-10 shrink-0 place-items-center rounded-full border border-electric/30 bg-night-950 font-mono text-xs text-electric-300">{i + 1}</span>
+                  <div className="card flex-1 p-5">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-champagne">{f.time}</p>
+                    <h3 className="mt-1 font-display text-base font-semibold text-white">{f.title}</h3>
+                    <p className="mt-1 text-sm text-silver-400">{f.text}</p>
+                  </div>
                 </Reveal>
               ))}
             </ol>
@@ -313,12 +303,10 @@ export default function AiFrontDeskPage() {
           </div>
           <ol className="grid gap-4 sm:grid-cols-2">
             {PROCESS.map((p, i) => (
-              <Reveal key={p.n} delay={i * 0.06}>
-                <li className="card h-full p-6">
-                  <span className="font-mono text-sm text-champagne">{p.n}</span>
-                  <h3 className="mt-3 font-display text-lg font-semibold text-white">{p.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-silver-400">{p.text}</p>
-                </li>
+              <Reveal as="li" key={p.n} delay={i * 0.06} className="card h-full p-6">
+                <span className="font-mono text-sm text-champagne">{p.n}</span>
+                <h3 className="mt-3 font-display text-lg font-semibold text-white">{p.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-silver-400">{p.text}</p>
               </Reveal>
             ))}
           </ol>

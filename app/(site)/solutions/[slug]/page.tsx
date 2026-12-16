@@ -5,9 +5,11 @@ import { PageHero } from "@/components/PageHero";
 import { SectionHeading } from "@/components/SectionHeading";
 import { DemoCard } from "@/components/DemoCard";
 import { Icon } from "@/components/Icon";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
+import { MagnetCta } from "@/components/resources/MagnetCta";
 import { SOLUTIONS, getSolution } from "@/lib/solutions";
 import { DEFAULT_DEMOS } from "@/lib/catalog";
-import { SITE } from "@/lib/site";
+import { SITE, PRIMARY_CTA } from "@/lib/site";
 
 export const dynamicParams = false;
 export function generateStaticParams() { return SOLUTIONS.map((s) => ({ slug: s.slug })); }
@@ -56,6 +58,7 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <BreadcrumbJsonLd items={[{ name: "Solutions", path: "/solutions" }, { name: s.h1, path: `/solutions/${s.slug}` }]} />
       <PageHero eyebrow={s.eyebrow} title={s.h1} intro={s.intro}>
         <div className="mt-8 flex flex-wrap gap-3">
           <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary"><Icon name="whatsapp" className="h-4 w-4" /> Chat on WhatsApp</a>
@@ -155,8 +158,10 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
         </div>
       </section>
 
+      <div className="wrap mt-20"><MagnetCta /></div>
+
       {/* CTA */}
-      <section className="wrap mt-20">
+      <section className="wrap mt-8">
         <div className="relative overflow-hidden rounded-3xl border border-cyan/20 bg-gradient-to-br from-electric/20 via-night-800 to-night-900 p-8 sm:p-10">
           <div className="grid items-center gap-6 lg:grid-cols-[1.5fr_1fr]">
             <div>
@@ -164,8 +169,8 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
               <p className="mt-2 text-silver">Tell us how you work today. You get a clear plan and a fixed quote, with no obligation.</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary"><Icon name="whatsapp" className="h-4 w-4" /> WhatsApp us</a>
-              <Link href={`/contact?service=${s.serviceSlug}`} className="btn-ghost">Send an enquiry</Link>
+              <Link href={`/contact?type=demo&service=${s.serviceSlug}`} className="btn-primary">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-ghost"><Icon name="whatsapp" className="h-4 w-4 text-emerald-300" /> WhatsApp us</a>
             </div>
           </div>
         </div>

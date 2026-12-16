@@ -1,7 +1,7 @@
 import Link from "next/link";
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="group flex items-center gap-3" aria-label="Fahd AI Services home">
+    <Link href="/" className="group flex items-center gap-3" aria-label={compact ? "Fahd AI Services home" : undefined}>
       <span className="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-electric to-electric-600 shadow-glow">
         <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
           <rect x="6" y="9" width="20" height="15" rx="6" fill="#F4F8FF" />

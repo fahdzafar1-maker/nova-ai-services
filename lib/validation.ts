@@ -18,6 +18,18 @@ export const contactSchema = z.object({
 });
 export type ContactInput = z.infer<typeof contactSchema>;
 
+// Lead magnet sign-up: deliberately minimal (name + email + consent) to keep friction low.
+export const magnetSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name").max(120),
+  email: z.string().trim().toLowerCase().email("Please enter a valid email address").max(200),
+  consent: z.literal(true, { message: "Please allow us to contact you about your results" }),
+  resource: z.enum(["lead-response-scorecard"]),
+  score: z.number().int().min(0).max(12),
+  gaps: z.array(z.string().max(80)).max(12),
+  website: z.string().max(500).optional().or(z.literal("")),
+  startedAt: z.number().optional(),
+});
+
 export const chatSchema = z.object({
   sessionId: z.string().regex(/^[a-zA-Z0-9_-]{8,64}$/),
   messages: z

@@ -5,7 +5,7 @@
 export const SITE = {
   name: "Fahd AI Services",
   shortName: "Fahd AI",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://fahdaiservices.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.fahdaiservices.com", // www is the live canonical host
   tagline: "Build Smarter. Automate Faster. Grow Without Limits.",
   description:
     "We build intelligent AI agents, automated workflows, custom websites, and business systems that help companies save time, improve customer experience, and scale their operations.",
@@ -23,11 +23,11 @@ export const SITE = {
     address: "1st Floor, Zafar Medicine, Tank Adda Chowk, Dera Ismail Khan, Khyber Pakhtunkhwa, Pakistan",
     country: "Pakistan",
   },
-  // Company milestones — confirmed by the owner (Oct 2026). Update here when they change.
+  // Company milestones — confirmed by the owner (Oct 2026; delivered projects updated to 18 on 16 Dec 2026). Update here when they change.
   stats: [
     { value: 2, suffix: "", label: "Years delivering AI services" },
     { value: 8, suffix: "", label: "International clients on monthly services" },
-    { value: 10, suffix: "", label: "Automation products delivered (one-time projects)" },
+    { value: 18, suffix: "", label: "Automation products delivered (one-time projects)" },
     { value: 24, suffix: "/7", label: "Systems that answer while you sleep" },
   ],
 } as const;
@@ -43,7 +43,7 @@ export const NAV = [
 ] as const;
 
 // Primary conversion offer, used by the nav, homepage and sticky mobile bar.
-export const PRIMARY_CTA = { href: "/contact?type=demo", label: "Get a Free Demo" } as const;
+export const PRIMARY_CTA = { href: "/contact?type=consultation", label: "Book a Consultation" } as const;
 
 // Real client testimonials ONLY, each with the client's written permission.
 // The homepage testimonial section stays hidden while this list is empty —

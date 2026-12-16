@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin";
 import { PageTitle, Badge, fmtDate } from "@/components/admin/ui";
 import { serverEnv, env } from "@/lib/env";
+import { isWhatsAppConfigured } from "@/lib/whatsapp";
 
 export const metadata = { title: "Settings" };
 export default async function Settings() {
@@ -13,6 +14,7 @@ export default async function Settings() {
     { name: "n8n lead webhook", ok: Boolean(e.n8nWebhookUrl), env: "N8N_WEBHOOK_URL, N8N_WEBHOOK_SECRET" },
     { name: "Webhook signing secret", ok: Boolean(e.n8nWebhookSecret), env: "N8N_WEBHOOK_SECRET" },
     { name: "Analytics hash salt", ok: e.hashSalt !== "change-me-in-production", env: "ANALYTICS_HASH_SALT" },
+    { name: "WhatsApp Business Platform", ok: isWhatsAppConfigured(), env: "WHATSAPP_TOKEN, WHATSAPP_WABA_ID, WHATSAPP_PHONE_NUMBER_ID" },
     { name: "Google Analytics 4 (optional)", ok: Boolean(env.gaId), env: "NEXT_PUBLIC_GA_ID" },
   ];
   const [profiles, notes, logs] = await Promise.all([

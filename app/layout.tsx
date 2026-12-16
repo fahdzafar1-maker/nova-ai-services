@@ -30,7 +30,8 @@ export const viewport: Viewport = { themeColor: "#040814", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable} ${serif.variable} ${mono.variable}`}>
+      <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} /></head>
       <body className="min-h-screen font-sans">{children}<Spotlight /></body>
     </html>
   );

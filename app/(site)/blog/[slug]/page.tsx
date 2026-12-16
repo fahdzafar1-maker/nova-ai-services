@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
+import { MagnetCta } from "@/components/resources/MagnetCta";
 import { DemoCard } from "@/components/DemoCard";
 import { POSTS, getPost, type Block } from "@/lib/posts";
 import { getSolution } from "@/lib/solutions";
 import { DEFAULT_DEMOS } from "@/lib/catalog";
-import { SITE } from "@/lib/site";
+import { SITE, PRIMARY_CTA } from "@/lib/site";
 
 export const dynamicParams = false;
 export function generateStaticParams() { return POSTS.map((p) => ({ slug: p.slug })); }
@@ -94,6 +96,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <BreadcrumbJsonLd items={[{ name: "Insights", path: "/blog" }, { name: p.title, path: `/blog/${p.slug}` }]} />
       <article className="wrap max-w-3xl pt-10">
         <nav aria-label="Breadcrumb" className="text-sm text-silver-400">
           <Link href="/" className="hover:text-white">Home</Link> <span className="mx-1.5">/</span>
@@ -125,14 +128,17 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         )}
       </article>
 
-      <section className="wrap mt-16 grid max-w-5xl gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
+      <div className="wrap mt-16 max-w-5xl"><MagnetCta /></div>
+
+      <section className="wrap mt-8 grid max-w-5xl gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
         <div className="relative overflow-hidden rounded-3xl border border-cyan/20 bg-gradient-to-br from-electric/20 via-night-800 to-night-900 p-8">
           <h2 className="h-display text-2xl">Want this working in your business?</h2>
           <p className="mt-2 text-silver">Tell us how your business works today. You get a clear plan and a fixed quote, with no obligation.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-primary"><Icon name="whatsapp" className="h-4 w-4" /> WhatsApp us</a>
-            {solution && <Link href={`/solutions/${solution.slug}`} className="btn-ghost">{solution.h1}</Link>}
+            <Link href={PRIMARY_CTA.href} className="btn-primary">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
+            <a href={wa} target="_blank" rel="noopener noreferrer" className="btn-ghost"><Icon name="whatsapp" className="h-4 w-4 text-emerald-300" /> WhatsApp us</a>
           </div>
+          {solution && <Link href={`/solutions/${solution.slug}`} className="link mt-5 text-sm">{solution.h1} <Icon name="arrow" className="h-4 w-4" /></Link>}
         </div>
         {demo && <div><p className="eyebrow mb-3">Try it live</p><DemoCard demo={demo} /></div>}
       </section>

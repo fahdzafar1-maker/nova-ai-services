@@ -64,6 +64,7 @@ export function ContactForm({ services }: { services: Option[] }) {
       if (res.ok && data.ok && data.reference) {
         setReference(data.reference); setState("done");
         track("form_submit", { service: String(f.service).slice(0, 60) });
+        track("generate_lead", { source: "contact_form" }); // GA4 recommended event: mark as a key event / Ads conversion
         try { const d = sessionStorage.getItem("fai_last_demo"); if (d) track("demo_lead", { slug: d }); } catch { /* ignore */ }
       } else {
         if (data.fieldErrors) setErrors(data.fieldErrors);

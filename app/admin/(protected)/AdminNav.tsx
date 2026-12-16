@@ -8,7 +8,7 @@ import { signOut } from "../actions";
 const LINKS = [
   ["/admin/dashboard", "Dashboard", "chart"], ["/admin/leads", "Leads", "user"], ["/admin/inquiries", "Inquiries & bookings", "inbox"],
   ["/admin/orders", "Order requests", "cart"], ["/admin/services", "Services", "grid"], ["/admin/demos", "Demos", "play"],
-  ["/admin/analytics", "Analytics", "eye"], ["/admin/settings", "Settings", "settings"],
+  ["/admin/whatsapp", "WhatsApp", "whatsapp"], ["/admin/analytics", "Analytics", "eye"], ["/admin/settings", "Settings", "settings"],
 ] as const;
 
 export function AdminNav({ email }: { email: string }) {

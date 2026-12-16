@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Reveal } from "@/components/Reveal";
 import { Icon } from "@/components/Icon";
+import { BreadcrumbJsonLd } from "@/components/BreadcrumbJsonLd";
 import { CaseVisual } from "@/components/work/CaseVisual";
 import { SITE, PRIMARY_CTA } from "@/lib/site";
 import { CASE_STUDIES, KIND_LABEL } from "@/lib/portfolio";
@@ -62,6 +63,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <BreadcrumbJsonLd items={[{ name: "Work", path: "/work" }, { name: c.title, path: `/work/${c.slug}` }]} />
 
       {/* HEADER */}
       <section className="relative -mt-[72px] overflow-hidden pt-[72px]">

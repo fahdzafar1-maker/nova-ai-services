@@ -1,9 +1,8 @@
 "use client";
-import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { RobotHead } from "./Robot";
+import { RobotHead } from "./RobotHead";
 import { Icon } from "./Icon";
 import { track } from "@/lib/track";
 
@@ -86,61 +85,58 @@ export function ChatAssistant() {
 
   return (
     <>
-      <AnimatePresence>
-        {open && (
-          <motion.section
-            role="dialog" aria-label="Chat with Nova, the Fahd AI assistant" aria-modal="false"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 16, scale: 0.97 }} transition={{ duration: 0.22 }}
-            className="fixed bottom-24 right-3 z-[70] flex h-[min(620px,calc(100dvh-120px))] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-3xl border border-white/10 bg-night-900/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] backdrop-blur-xl sm:right-6"
-          >
-            <header className="relative flex items-center gap-3 border-b border-white/[0.07] bg-gradient-to-r from-electric/20 via-transparent to-cyan/10 px-4 py-3.5">
-              <span className="relative grid h-10 w-10 place-items-center rounded-2xl bg-night-950 ring-1 ring-cyan/30"><RobotHead className="h-8 w-8" /></span>
-              <div className="min-w-0">
-                <p className="font-display text-sm font-semibold text-white">Nova · AI assistant</p>
-                <p className="flex items-center gap-1.5 text-[11px] text-silver-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Answers from approved company info</p>
-              </div>
-              <div className="ml-auto flex items-center gap-1">
-                <button onClick={reset} className="rounded-lg px-2 py-1 text-[11px] text-silver-400 hover:bg-white/5 hover:text-white" aria-label="Start a new conversation">New</button>
-                <button onClick={() => setOpen(false)} className="grid h-8 w-8 place-items-center rounded-lg text-silver hover:bg-white/5 hover:text-white" aria-label="Minimise chat"><span className="block h-0.5 w-3.5 rounded bg-current" /></button>
-                <button onClick={() => { setOpen(false); reset(); }} className="grid h-8 w-8 place-items-center rounded-lg text-silver hover:bg-white/5 hover:text-white" aria-label="Close chat and clear conversation"><Icon name="close" className="h-4 w-4" /></button>
-              </div>
-            </header>
-
-            <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
-              {msgs.map((m, i) => (
-                <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[86%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed ${m.role === "user" ? "rounded-br-md bg-gradient-to-br from-electric to-electric-600 text-white" : "rounded-bl-md border border-white/[0.06] bg-white/[0.04] text-silver"}`}>
-                    {linkify(m.content)}
-                  </div>
-                </div>
-              ))}
-              {busy && (
-                <div className="flex gap-1.5 rounded-2xl rounded-bl-md border border-white/[0.06] bg-white/[0.04] px-4 py-3 w-fit" aria-label="Nova is typing">
-                  {[0, 1, 2].map((d) => <motion.span key={d} className="h-1.5 w-1.5 rounded-full bg-cyan" animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }} transition={{ duration: 0.9, repeat: Infinity, delay: d * 0.15 }} />)}
-                </div>
-              )}
+      {open && (
+        <section
+          role="dialog" aria-label="Chat with Nova, the Fahd AI assistant" aria-modal="false"
+          className="animate-chat-in fixed bottom-24 right-3 z-[70] flex h-[min(620px,calc(100dvh-120px))] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-3xl border border-white/10 bg-night-900/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,.8)] backdrop-blur-xl sm:right-6"
+        >
+          <header className="relative flex items-center gap-3 border-b border-white/[0.07] bg-gradient-to-r from-electric/20 via-transparent to-cyan/10 px-4 py-3.5">
+            <span className="relative grid h-10 w-10 place-items-center rounded-2xl bg-night-950 ring-1 ring-cyan/30"><RobotHead className="h-8 w-8" /></span>
+            <div className="min-w-0">
+              <p className="font-display text-sm font-semibold text-white">Nova · AI assistant</p>
+              <p className="flex items-center gap-1.5 text-[11px] text-silver-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" /> Answers from approved company info</p>
             </div>
+            <div className="ml-auto flex items-center gap-1">
+              <button onClick={reset} className="rounded-lg px-2 py-1 text-[11px] text-silver-400 hover:bg-white/5 hover:text-white" aria-label="Start a new conversation">New</button>
+              <button onClick={() => setOpen(false)} className="grid h-8 w-8 place-items-center rounded-lg text-silver hover:bg-white/5 hover:text-white" aria-label="Minimise chat"><span className="block h-0.5 w-3.5 rounded bg-current" /></button>
+              <button onClick={() => { setOpen(false); reset(); }} className="grid h-8 w-8 place-items-center rounded-lg text-silver hover:bg-white/5 hover:text-white" aria-label="Close chat and clear conversation"><Icon name="close" className="h-4 w-4" /></button>
+            </div>
+          </header>
 
-            {suggestions.length > 0 && !busy && (
-              <div className="flex flex-wrap gap-1.5 px-4 pb-2">
-                {suggestions.map((s) => (
-                  <button key={s} onClick={() => send(s)} className="rounded-full border border-cyan/30 bg-cyan/[0.06] px-3 py-1.5 text-[12px] text-cyan-300 hover:bg-cyan/10">{s}</button>
-                ))}
+          <div ref={logRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+            {msgs.map((m, i) => (
+              <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[86%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed ${m.role === "user" ? "rounded-br-md bg-gradient-to-br from-electric to-electric-600 text-white" : "rounded-bl-md border border-white/[0.06] bg-white/[0.04] text-silver"}`}>
+                  {linkify(m.content)}
+                </div>
+              </div>
+            ))}
+            {busy && (
+              <div className="flex gap-1.5 rounded-2xl rounded-bl-md border border-white/[0.06] bg-white/[0.04] px-4 py-3 w-fit" aria-label="Nova is typing">
+                {[0, 1, 2].map((d) => <span key={d} className="h-1.5 w-1.5 animate-typing rounded-full bg-cyan" style={{ animationDelay: `${d * 0.15}s` }} />)}
               </div>
             )}
+          </div>
 
-            <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 border-t border-white/[0.07] p-3">
-              <label htmlFor="nova-input" className="sr-only">Message Nova</label>
-              <textarea id="nova-input" ref={inputRef} rows={1} value={input} maxLength={2000}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
-                placeholder="Type your message…" className="field max-h-28 min-h-[44px] resize-none !py-2.5" />
-              <button type="submit" disabled={busy || !input.trim()} className="btn-primary h-11 w-11 !p-0" aria-label="Send message"><Icon name="send" className="h-4 w-4" /></button>
-            </form>
-            <p className="px-4 pb-3 text-center text-[10.5px] text-silver-600">AI can make mistakes. Nothing is saved without your permission.</p>
-          </motion.section>
-        )}
-      </AnimatePresence>
+          {suggestions.length > 0 && !busy && (
+            <div className="flex flex-wrap gap-1.5 px-4 pb-2">
+              {suggestions.map((s) => (
+                <button key={s} onClick={() => send(s)} className="rounded-full border border-cyan/30 bg-cyan/[0.06] px-3 py-1.5 text-[12px] text-cyan-300 hover:bg-cyan/10">{s}</button>
+              ))}
+            </div>
+          )}
+
+          <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 border-t border-white/[0.07] p-3">
+            <label htmlFor="nova-input" className="sr-only">Message Nova</label>
+            <textarea id="nova-input" ref={inputRef} rows={1} value={input} maxLength={2000}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
+              placeholder="Type your message…" className="field max-h-28 min-h-[44px] resize-none !py-2.5" />
+            <button type="submit" disabled={busy || !input.trim()} className="btn-primary h-11 w-11 !p-0" aria-label="Send message"><Icon name="send" className="h-4 w-4" /></button>
+          </form>
+          <p className="px-4 pb-3 text-center text-[10.5px] text-silver-600">AI can make mistakes. Nothing is saved without your permission.</p>
+        </section>
+      )}
 
       <button
         onClick={() => setOpen((o) => !o)}

@@ -45,6 +45,23 @@ export function Analytics() {
     track("page_view");
   }, [path, choice]);
 
+  // Contact-intent clicks, tracked once for the whole site (track() itself checks consent).
+  // WhatsApp and email are the main ways visitors reach us, so they are conversions, not just outbound links.
+  useEffect(() => {
+    const on = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.("a");
+      const href = a?.getAttribute("href") || "";
+      if (!href) return;
+      const where = location.pathname;
+      if (href.includes("wa.me/")) track("whatsapp_click", { path: where });
+      else if (href.startsWith("mailto:")) track("email_click", { path: where });
+      else if (href.startsWith("tel:")) track("phone_click", { path: where });
+      else if (href.startsWith("/contact")) track("cta_click", { path: where, to: href.slice(0, 60) });
+    };
+    document.addEventListener("click", on);
+    return () => document.removeEventListener("click", on);
+  }, []);
+
   const decide = (v: "granted" | "denied") => {
     setCookie("fai_consent", v, YEAR);
     if (v === "denied") { setCookie("fai_vid", "", 0); setCookie("fai_sid", "", 0); }

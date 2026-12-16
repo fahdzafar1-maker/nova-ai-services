@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { Icon } from "@/components/Icon";
+import { MagnetCta } from "@/components/resources/MagnetCta";
 import { POSTS } from "@/lib/posts";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function BlogPage() {
             </Link>
           ))}
         </div>
+        <MagnetCta className="mt-12" />
       </section>
     </>
   );

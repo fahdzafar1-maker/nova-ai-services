@@ -6,7 +6,7 @@ import { track } from "@/lib/track";
 
 type Line = { who: "agent" | "caller"; text: string; fill?: [string, string][]; action?: string };
 
-// Synthetic call script (Skyline Properties is our demo brand; caller details are fictional).
+// Synthetic call script for the public Skyline Real Estate demo (caller details are fictional).
 const CALL: Line[] = [
   { who: "agent", text: "Good evening, thank you for calling Skyline Properties. This is Sara, the virtual assistant. How can I help you today?" },
   { who: "caller", text: "Hi, I saw a two bedroom apartment in Dubai Marina on your website. Is it still available?" },

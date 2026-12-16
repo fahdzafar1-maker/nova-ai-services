@@ -26,7 +26,7 @@ Tokens live in `tailwind.config.ts` and `app/globals.css`. This file explains ho
 | Text, primary | `white` | `#FFFFFF` | Headlines, key values |
 | Text, body | `silver` | `#C6CFDD` | Paragraphs on dark |
 | Text, secondary | `silver-400` | `#8E9AB0` | Intros, descriptions |
-| Text, tertiary | `silver-600` | `#5E6A80` | Captions, placeholders, kickers |
+| Text, tertiary | `silver-600` | `#7A879E` | Captions, placeholders, kickers |
 | **Action** | `electric` | `#3D8BFF` (300 `#9CC2FF`, 400 `#6AA6FF`, 600 `#2266E0`) | Primary buttons, links, focus, selected states |
 | **AI / live** | `cyan` | `#4FD8F7` | Live indicators, AI activity, focus ring |
 | **Trust / premium** | `champagne` | `#D9BF8C` (300 `#EBDDBF`, 600 `#A88B57`) | Eyebrows, trust icons, "Recommended", guarantees. **Use at most 5% of any screen** |
@@ -35,7 +35,7 @@ Tokens live in `tailwind.config.ts` and `app/globals.css`. This file explains ho
 | Danger / pain | `danger` (+ Tailwind `rose-*`) | `#FB7185` | Errors, "cost of inaction", pain icons |
 
 Borders are white at 7% for cards, 10–15% for controls and 22% for emphasis.
-Contrast on night-950: silver about 12:1, silver-400 about 6.5:1, electric about 6:1, champagne about 11:1. silver-600 is about 3.6:1, so use it for non-essential captions only. Text on a filled button uses `electric-600` behind white (about 5:1).
+Contrast on night-950: silver about 12:1, silver-400 about 6.5:1, electric about 6:1, champagne about 11:1. silver-600 is about 5.5:1 (raised from #5E6A80 after a Lighthouse audit flagged 3.7:1). Text on a filled button uses `electric-600` behind white (about 5:1).
 
 ---
 

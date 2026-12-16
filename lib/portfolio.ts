@@ -81,9 +81,9 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     slug: "real-estate-ai-front-desk",
-    kind: "reference",
+    kind: "client",
     title: "A 24/7 AI front desk for a real estate agency: voice and WhatsApp",
-    client: "Skyline Properties (our Dubai real estate demo brand)",
+    client: "Skyline Real Estate (Dubai)",
     industry: "Real estate",
     year: "2026",
     summary: "A voice receptionist and a WhatsApp agent that answer every enquiry, qualify buyers on budget, area and timeline, book viewings and alert the sales team.",

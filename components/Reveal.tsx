@@ -1,10 +1,23 @@
 "use client";
-import { motion } from "framer-motion";
-import type { ReactNode } from "react";
-export function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+import { useEffect, useRef, type ReactNode } from "react";
+
+// Scroll reveal without an animation library: one IntersectionObserver + a CSS transition (.reveal in globals.css).
+// Content is visible in the server HTML; the hidden start state applies only once JS has marked <html class="js">.
+// Use as="li" inside lists so <ol>/<ul> keep valid children.
+export function Reveal({ children, delay = 0, className = "", as: Tag = "div" }: { children: ReactNode; delay?: number; className?: string; as?: "div" | "li" }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { el.classList.add("is-in"); io.disconnect(); }
+    }, { rootMargin: "0px 0px -60px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   return (
-    <motion.div className={className} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}>
+    <Tag ref={ref as never} className={`reveal ${className}`} style={delay ? { transitionDelay: `${delay}s` } : undefined}>
       {children}
-    </motion.div>
+    </Tag>
   );
 }

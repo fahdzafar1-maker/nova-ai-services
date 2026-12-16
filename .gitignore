@@ -1,0 +1,16 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# local env files (secrets)
+.env
+.env*.local
+
+# platform and OS
+.vercel
+.DS_Store
+Thumbs.db
+npm-debug.log*

@@ -1,102 +1,45 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { NeuralBg } from "@/components/NeuralBg";
-import { SystemViz } from "@/components/SystemViz";
+import Image from "next/image";
 import { StatCounter } from "@/components/StatCounter";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeading } from "@/components/SectionHeading";
-import { DemoCard } from "@/components/DemoCard";
 import { Icon } from "@/components/Icon";
-import { LeakCalculator } from "@/components/home/LeakCalculator";
 import { MobileCtaBar } from "@/components/home/MobileCtaBar";
+import { ImageFrame, GlassTag } from "@/components/home/ImageFrame";
+import { AgentShowcase } from "@/components/home/AgentShowcase";
 import { Faq, faqJsonLd, type FaqItem } from "@/components/Faq";
-import { SITE, PRIMARY_CTA, TESTIMONIALS } from "@/lib/site";
-import { getDemos } from "@/lib/data";
-import { PLANS, usd } from "@/lib/pricing";
+import { SITE, PRIMARY_CTA } from "@/lib/site";
+import { AGENTS, COMMAND_CENTER, SYSTEMS, ARCHITECTURE_STEPS, INDUSTRIES_SHOWCASE, SOFTWARE, SERVICES_LIST, CLIENTS, PROCESS_STEPS } from "@/lib/home";
 
-export const revalidate = 300;
-
-// Homepage copy follows one path: pain → cost → solution → proof → comparison → trust → objections → action.
-// Rule (same as the rest of the site): only real facts. No invented clients, reviews, results or scarcity.
+// Homepage story: whole-business promise → one orchestrating brain → the AI workforce, department by department →
+// how it connects → who it's for → the technology and services behind it → who we work with → how we work → action.
+// Rule (same as the rest of the site): only real facts. No invented results, reviews or client screenshots.
 
 export const metadata: Metadata = {
-  title: { absolute: `AI Receptionist & Business Automation Agency · ${SITE.name}` },
+  title: { absolute: `${SITE.name} · AI Employees & Business Automation for Every Department` },
   description:
-    "Done-for-you AI agents that answer calls, reply on WhatsApp and web chat, book appointments and follow up on every lead, connected to your calendar and CRM. Get a free custom demo.",
+    "We design and deploy intelligent AI employees and automation systems for sales, support, reception, marketing, operations, HR and finance, connected to your CRM, phones, WhatsApp and calendars.",
   alternates: { canonical: "/" },
+  openGraph: {
+    title: `Your Entire Business. Powered by AI. · ${SITE.name}`,
+    description: "Intelligent AI employees and automation systems that transform how businesses operate, communicate and grow.",
+    url: SITE.url,
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: `${SITE.name}: AI headquarters` }],
+  },
 };
-
-const PAINS = [
-  { icon: "phone", title: "Calls ring out after hours", text: "Evenings, weekends and busy lines go to voicemail, and most callers don't leave one. They call the next business on the list." },
-  { icon: "chat", title: "Replies take hours, not seconds", text: "By the time someone gets back to the WhatsApp message or form, the customer has already booked with whoever answered first." },
-  { icon: "inbox", title: "Your team answers the same questions all day", text: "Prices, hours, availability, directions. Skilled people spend their time copy-pasting instead of serving customers." },
-  { icon: "funnel", title: "Follow-ups slip through the cracks", text: "Leads live in five inboxes and a spreadsheet. Nobody is sure who replied, who booked and who went cold." },
-];
-
-const OUTCOMES = [
-  { icon: "bolt", title: "Answer every enquiry instantly", text: "AI voice receptionist, WhatsApp, website chat and social comments, all answered in seconds, 24/7, from information you approve.", href: "/demos/skyline-voice-receptionist", link: "Hear the voice agent" },
-  { icon: "calendar", title: "Qualify and book automatically", text: "Asks the right questions, checks real free slots in your calendar and confirms the appointment. Urgent cases go straight to your team.", href: "/demos/clinic-ai-receptionist", link: "Try the booking flow" },
-  { icon: "target", title: "Follow up until they reply", text: "Every lead lands in your CRM with a summary, then gets polite, timed follow-ups and reminders that cut no-shows.", href: "/demos/lead-crm-automation", link: "See the CRM automation" },
-  { icon: "chart", title: "See everything in one place", text: "Leads, bookings and conversations in a dashboard with a daily report. Error alerts mean nothing fails silently.", href: "/demos/analytics-dashboard", link: "Open the dashboard demo" },
-];
-
-const INDUSTRY_LINKS = [
-  { icon: "plus", label: "Dental & medical clinics", text: "AI receptionist that books, reschedules and reminds patients.", href: "/solutions/ai-receptionist-dental-clinic" },
-  { icon: "globe", label: "Real estate agencies", text: "Voice and WhatsApp agents that qualify buyers and book viewings.", href: "/solutions/ai-voice-receptionist-real-estate" },
-  { icon: "settings", label: "HVAC & home services", text: "Never miss an emergency call. Routine jobs booked straight in.", href: "/solutions/ai-answering-service-hvac" },
-  { icon: "spark", label: "Med spas & aesthetics", text: "Answers treatment questions and fills consultation slots.", href: "/solutions/med-spa-appointment-booking-ai" },
-  { icon: "cart", label: "Restaurants & cafés", text: "Takes orders on WhatsApp and sends them to the kitchen.", href: "/solutions/restaurant-ai-ordering-chatbot" },
-  { icon: "share", label: "Brands running ads", text: "Every 'price?' comment gets a reply and a DM in seconds.", href: "/solutions/facebook-comment-auto-reply" },
-];
-
-// Comparison: claims about us must stay true to how we actually work (see /terms and the process below).
-const COMPARE = {
-  cols: ["Hire another receptionist", "DIY chatbot tools", SITE.shortName + " (done for you)"],
-  rows: [
-    ["Available", "Office hours, minus breaks and leave", "24/7, if you set it up well", "24/7, every channel"],
-    ["Who builds it", "You hire, train and manage", "You, in your spare time", "We do, end to end"],
-    ["Phone, WhatsApp, web & social", "Phone and inbox, one at a time", "Usually chat only", "All in one system"],
-    ["Books into your real calendar", "Yes, manually", "Often needs extra plugins", "Yes, connected"],
-    ["Updates your CRM and follows up", "When they remember", "Limited", "Automatically, every lead"],
-    ["Handles unknown questions", "Yes", "Often guesses", "Hands over to your team"],
-    ["Cost", "Monthly salary + training", "Low fee + your time", "Fixed quote agreed upfront"],
-  ],
-};
-
-const TRUST = [
-  { icon: "shield", title: "Registered company", text: `${SITE.name} is a trade name of ${SITE.legal.name}, SECP Reg. No. ${SITE.legal.secpNo}.` },
-  { icon: "check", title: "Fixed price, approved first", text: "You get a written scope, timeline and fixed quote. No work starts until you approve it." },
-  { icon: "lock", title: "Never invents answers", text: "Agents answer only from information you approve, and hand anything uncertain to a human." },
-  { icon: "bolt", title: "Monitored after launch", text: "Error alerts, retries and logs on every workflow, plus ongoing support and improvements." },
-  { icon: "code", title: "You keep what we build", text: "Clean documentation and handover notes, so your system is never a black box." },
-  { icon: "user", title: "Direct access, no middlemen", text: `You talk directly with the people building your system, led by founder ${SITE.founder}. No account-manager relay.` },
-];
-
-const TOOLS = ["n8n", "WhatsApp Business Platform", "Google Gemini", "Supabase", "Google Calendar", "Google Sheets", "HubSpot", "Airtable"];
-
-const PROCESS = [
-  { n: "01", title: "Free custom demo", text: "Tell us about your business and the work you want off your plate. We show you how it would work for you." },
-  { n: "02", title: "Fixed quote", text: "A clear scope, timeline and fixed price in writing. You approve before any work starts." },
-  { n: "03", title: "Build & test together", text: "We build in stages and test with real scenarios. You try it before customers ever do." },
-  { n: "04", title: "Launch & improve", text: "Go live with monitoring and error alerts. We review conversations and keep improving answers." },
-];
 
 const FAQS: FaqItem[] = [
-  { q: "Will an AI agent sound robotic or annoy my customers?", a: "No. Agents use natural voices and conversational language in your brand's tone, and they are set up to keep answers short and helpful. You test every flow before it goes live, and you can listen to our voice demos right now to judge for yourself." },
-  { q: "What if it gives a customer a wrong answer?", a: "Agents answer only from information you approve, such as your services, hours, policies and the prices you choose to publish. When a question is outside that, the agent takes the customer's details and hands over to your team with the full conversation instead of guessing." },
-  { q: "I'm not technical. How much work is this for me?", a: "Very little. We collect your information in writing, build and connect everything, and test it with you. Your part is answering our questions and approving the result." },
-  { q: "How much does it cost?", a: "It depends on the channels, integrations and volume, so we don't publish one price. After a short discovery you get a fixed quote in writing, and nothing starts until you approve it." },
-  { q: "How long until it's live?", a: "The timeline is part of your written quote and depends on scope. We build in stages and share progress demos, so you see working pieces early rather than waiting for one big reveal." },
-  { q: "Does it work with my calendar, CRM and current tools?", a: "Usually, yes. We connect to common calendars, CRMs, Google Sheets, Airtable, Supabase, WhatsApp and email, and build custom integrations with n8n when needed. Tell us your tools in the demo request and we'll confirm." },
-  { q: "You're based in Pakistan. Will time zones be a problem?", a: `We work async-first with written updates and recorded demos, which is how we already serve ${SITE.stats[1].value} international clients on monthly services. And once launched, your AI agents work in your time zone, around the clock.` },
-  { q: "What about my customers' data?", a: "We build security-conscious systems with access controls, collect only what the workflow needs, and keep your data in your own accounts where possible.", link: { href: "/privacy", label: "Read the privacy policy" } },
-  { q: "What happens after launch?", a: "We monitor your workflows with error alerts, review early conversations to close gaps, and offer ongoing monthly support so the system keeps improving as your business changes." },
+  { q: "What is an AI employee?", a: "An AI agent set up to do a specific job in your business, such as answering calls, qualifying leads or processing invoices. It works from information and rules you approve, uses your existing tools and hands anything uncertain to a person." },
+  { q: "Do we need to replace our current software?", a: "No. We connect to the CRM, ERP, phone system, inboxes, calendars and databases you already use. Where there is no ready-made connector, we build a secure API integration." },
+  { q: "Can we start with one department?", a: "Yes, and most clients do. We usually start where the most time or revenue is lost, often reception, sales follow-up or customer support, and add departments once the first one is running well." },
+  { q: "What if the AI gives a wrong answer?", a: "Agents answer only from approved information. When a question is outside that, they collect the details and hand over to your team with the full conversation instead of guessing. Every workflow is monitored with error alerts." },
+  { q: "How is pricing structured?", a: "After a short discovery you receive a written scope, timeline and fixed quote. No work starts until you approve it, and ongoing monitoring and support is available monthly." },
+  { q: "Where do you work, and with whom?", a: `${SITE.name} is a registered company in Pakistan serving clients worldwide, including in the USA, the UAE, Europe and Australia. We work async-first with written updates and recorded demos, and your AI systems run in your time zone, around the clock.` },
+  { q: "What about our customers' data?", a: "We collect only what each workflow needs, use access controls, and keep your data in your own accounts wherever possible.", link: { href: "/privacy", label: "Read the privacy policy" } },
 ];
 
-export default async function Home() {
-  const demos = await getDemos();
-  const featured = demos.filter((d) => d.featured).slice(0, 3);
-
+export default function Home() {
   const jsonLd = [
     {
       "@context": "https://schema.org",
@@ -106,11 +49,17 @@ export default async function Home() {
       url: SITE.url,
       email: SITE.email,
       telephone: SITE.whatsapp,
+      image: `${SITE.url}/images/hero-ai-headquarters.webp`,
       description: metadata.description,
       founder: { "@type": "Person", name: SITE.founder },
       address: { "@type": "PostalAddress", streetAddress: SITE.legal.address, addressCountry: "PK" },
       areaServed: "Worldwide",
-      knowsAbout: ["AI automation", "AI voice receptionist", "WhatsApp chatbot", "n8n workflow automation", "CRM automation"],
+      knowsAbout: ["AI automation", "AI agents", "AI voice agents", "WhatsApp automation", "n8n workflow automation", "CRM integration", "ERP integration", "Business process automation"],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "AI automation services",
+        itemListElement: SERVICES_LIST.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.title, description: s.text } })),
+      },
     },
     faqJsonLd(FAQS),
   ];
@@ -119,225 +68,252 @@ export default async function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      {/* 1 · HERO — outcome promise, one primary action, risk removed */}
-      <section className="relative -mt-[72px] overflow-hidden pt-[72px]">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_70%_20%,rgba(43,143,255,.22),transparent_60%),radial-gradient(ellipse_60%_50%_at_10%_80%,rgba(61,216,255,.10),transparent_60%)]" />
-        <div className="grid-bg absolute inset-0" />
-        <NeuralBg />
-        <div className="wrap relative grid items-center gap-10 pb-20 pt-10 lg:grid-cols-[1.05fr_1fr] lg:pb-28 lg:pt-16">
-          <div>
-            <Reveal>
-              <p className="eyebrow">AI receptionists & automation for service businesses</p>
-            </Reveal>
-            <Reveal delay={0.05}>
-              <h1 className="h-display mt-6 text-display-xl">
-                Answer every lead in seconds.{" "}
-                <span className="text-gradient">Book more customers</span> while you sleep.
-              </h1>
-            </Reveal>
-            <Reveal delay={0.12}>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-silver">
-                We build AI agents that pick up your calls, reply on WhatsApp and your website, book appointments and follow up on
-                every enquiry, connected to your calendar and CRM. Done for you, from first call to launch.
-              </p>
-            </Reveal>
-            <Reveal delay={0.18}>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href={PRIMARY_CTA.href} className="btn-primary btn-lg">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
-                <Link href="/demos" className="btn-ghost btn-lg"><span className="live-dot" aria-hidden="true" /> Try a live demo</Link>
-              </div>
-              <p className="mt-3 text-sm text-silver-400">Free and no obligation. We usually reply within one business day.</p>
-            </Reveal>
-            <Reveal delay={0.24}>
-              <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-silver-400">
-                {[["globe", `${SITE.stats[1].value} international clients on monthly plans`], ["check", `${SITE.stats[2].value} automation systems delivered`], ["user", "Human handoff built in"]].map(([i, t]) => (
-                  <li key={t} className="flex items-center gap-2"><Icon name={i} className="h-4 w-4 text-cyan" />{t}</li>
-                ))}
-              </ul>
-            </Reveal>
+      {/* A · HERO — cinematic headquarters, whole-business promise */}
+      <section className="relative -mt-[72px] flex min-h-[92svh] items-end overflow-hidden pt-[72px] lg:min-h-[100svh] lg:items-center" aria-labelledby="hero-title">
+        <div className="absolute inset-0">
+          <Image src="/images/hero-ai-headquarters.webp" alt="" fill priority sizes="100vw" className="ken-burns object-cover object-[60%_center]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-night-950 via-night-950/75 to-night-950/10" />
+          <div className="absolute inset-0 bg-gradient-to-t from-night-950 via-transparent to-night-950/50" />
+        </div>
+        <div className="wrap relative pb-16 pt-24 lg:pb-24">
+          <div className="max-w-3xl">
+            <p className="eyebrow">Enterprise AI automation · serving businesses worldwide</p>
+            <h1 id="hero-title" className="h-display mt-6 text-display-xl">
+              Your Entire Business.<br /><span className="text-gradient">Powered by AI.</span>
+            </h1>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-silver sm:text-xl">
+              We design and deploy intelligent AI employees and automation systems that transform how businesses operate, communicate and grow.
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link href={PRIMARY_CTA.href} className="btn-primary btn-lg">{PRIMARY_CTA.label} <Icon name="arrow" className="h-4 w-4" /></Link>
+              <Link href="#solutions" className="btn-ghost btn-lg">Explore Our Solutions</Link>
+            </div>
+            <ul className="mt-10 flex flex-wrap gap-2" aria-label="Departments we automate">
+              {AGENTS.map((a) => (
+                <li key={a.id}><a href={`#agent-${a.id}`} className="chip !border-white/15 !bg-night-950/50 !px-3 !py-1.5 !text-xs backdrop-blur transition hover:!border-cyan/50 hover:text-white">{a.name.replace("AI ", "").replace(" & Administration Specialist", " & Admin")}</a></li>
+              ))}
+            </ul>
           </div>
-          <Reveal delay={0.1}><SystemViz /></Reveal>
         </div>
       </section>
 
-      {/* 2 · PROOF STRIP — real, owner-confirmed numbers */}
-      <section className="wrap relative -mt-6" aria-label="Company milestones">
+      {/* PROOF STRIP — owner-confirmed numbers */}
+      <section className="wrap relative z-10 -mt-4" aria-label="Company milestones">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {SITE.stats.map((s) => <StatCounter key={s.label} {...s} />)}
         </div>
       </section>
 
-      {/* 3 · PROBLEM — name the pain in the visitor's own words */}
-      <section className="wrap section">
-        <SectionHeading center eyebrow="Sound familiar?" title={<>You're not short of leads. <span className="text-gradient">You're losing them.</span></>} intro="Most service businesses don't need more enquiries. They need to stop letting the ones they already get slip away." />
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PAINS.map((p, i) => (
-            <Reveal key={p.title} delay={i * 0.06}>
-              <div className="card h-full p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-xl border border-rose-300/20 bg-rose-400/10 text-rose-300"><Icon name={p.icon} /></span>
-                <h3 className="mt-5 font-display text-lg font-semibold text-white">{p.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-silver-400">{p.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      {/* 4 · COST OF INACTION — the visitor quantifies their own problem */}
-      <section className="wrap section" id="calculator">
-        <SectionHeading eyebrow="Do the maths" title="What are missed and slow replies costing you?" intro="Move the sliders to match your business. It takes ten seconds and the number is usually bigger than people expect." />
-        <Reveal className="mt-10"><LeakCalculator /></Reveal>
-      </section>
-
-      {/* 5 · SOLUTION — outcomes first, technology second */}
-      <section className="section relative overflow-hidden border-y border-white/[0.06] bg-night-900/60 py-24">
-        <div className="grid-bg absolute inset-0 opacity-50" />
-        <div className="wrap relative">
-          <SectionHeading center eyebrow="The fix" title={<>An AI front desk that <span className="text-gradient">never clocks out</span></>} intro="One connected system that answers, books, follows up and reports, so your team only handles the conversations that need a human." />
-          <div className="mt-14 grid gap-4 md:grid-cols-2">
-            {OUTCOMES.map((o, i) => (
-              <Reveal key={o.title} delay={i * 0.06}>
-                <Link href={o.href} className="card group flex h-full gap-5 p-6 sm:p-7">
-                  <span className="icon-tile !h-12 !w-12"><Icon name={o.icon} className="h-6 w-6" strokeWidth={1.5} /></span>
-                  <span>
-                    <span className="block font-display text-xl font-semibold text-white">{o.title}</span>
-                    <span className="mt-2 block text-sm leading-relaxed text-silver-400">{o.text}</span>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-electric-300 transition group-hover:text-white">{o.link} <Icon name="arrow" className="h-4 w-4 transition duration-250 ease-spring group-hover:translate-x-1" /></span>
-                  </span>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6 · PROOF BY DEMO — let them experience it */}
-      <section className="wrap section">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading eyebrow="Don't imagine it" title="Try the real thing in under a minute" intro="Interactive demos of systems we build: call the voice receptionist, chat with the WhatsApp agent, watch a lead flow into the CRM. Every demo uses synthetic sample data." />
-          <Link href="/demos" className="btn-ghost shrink-0">All {demos.length} demos <Icon name="arrow" className="h-4 w-4" /></Link>
-        </div>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((d, i) => <Reveal key={d.slug} delay={i * 0.05}><DemoCard demo={d} /></Reveal>)}
-        </div>
-      </section>
-
-      {/* 7 · INDUSTRIES — self-identification, routes to SEO landing pages */}
-      <section className="wrap section">
-        <SectionHeading eyebrow="Built for your industry" title="Businesses that talk to customers all day" intro="Pick your industry to see the exact problems we solve, how the system works and what it connects to." />
-        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {INDUSTRY_LINKS.map((ind, i) => (
-            <Reveal key={ind.href} delay={i * 0.04}>
-              <Link href={ind.href} className="group flex h-full items-start gap-4 card p-5">
-                <span className="icon-tile !h-10 !w-10"><Icon name={ind.icon} className="h-5 w-5" strokeWidth={1.5} /></span>
-                <span className="flex-1">
-                  <span className="block font-semibold text-white">{ind.label}</span>
-                  <span className="mt-1 block text-sm text-silver-400">{ind.text}</span>
-                </span>
-                <Icon name="arrow" className="mt-0.5 h-4 w-4 shrink-0 text-silver-600 transition group-hover:translate-x-1 group-hover:text-cyan" />
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-        <p className="mt-5 text-sm text-silver-400">Different industry? <Link href="/solutions" className="link">See all solutions</Link> or <Link href={PRIMARY_CTA.href} className="link">tell us what you need</Link>.</p>
-      </section>
-
-      {/* 8 · COMPARISON — frame the decision against the real alternatives */}
-      <section className="wrap section">
-        <SectionHeading center eyebrow="Compare your options" title="Why not just hire someone, or build a chatbot yourself?" />
-        <Reveal className="mt-12">
-          <div className="overflow-x-auto rounded-2xl border border-white/[0.07]">
-            <table className="w-full min-w-[720px] border-collapse text-left text-sm">
-              <caption className="sr-only">Comparison of a receptionist, DIY chatbot tools and {SITE.name}</caption>
-              <thead>
-                <tr className="bg-white/[0.03]">
-                  <th scope="col" className="p-4 font-medium text-silver-600"><span className="sr-only">Feature</span></th>
-                  {COMPARE.cols.map((c, i) => (
-                    <th key={c} scope="col" className={`p-4 align-bottom font-display text-base font-semibold ${i === 2 ? "border-t-2 border-champagne/70 bg-electric/15 text-white" : "text-silver"}`}>
-                      {i === 2 && <span className="badge-premium mb-2 flex w-fit">Recommended</span>}{c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {COMPARE.rows.map(([label, ...cells]) => (
-                  <tr key={label} className="border-t border-white/[0.06]">
-                    <th scope="row" className="p-4 font-medium text-white">{label}</th>
-                    {cells.map((c, i) => (
-                      <td key={i} className={`p-4 ${i === 2 ? "bg-electric/[0.08] font-semibold text-white" : "text-silver-400"}`}>
-                        {i === 2 && <Icon name="check" className="mr-1.5 inline h-4 w-4 text-cyan" />}{c}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Reveal>
-        <p className="mt-6 text-center text-sm text-silver-400">Transparent plans from {usd(PLANS[0].setup!)} setup. <Link href="/ai-front-desk#pricing" className="link">See AI Front Desk pricing <Icon name="arrow" className="h-4 w-4" /></Link></p>
-      </section>
-
-      {/* 9 · SOCIAL PROOF & CREDIBILITY — testimonials render only when real ones exist */}
-      <section className="wrap section">
-        {TESTIMONIALS.length > 0 && (
-          <div className="mb-16">
-            <SectionHeading center eyebrow="Client results" title="What our clients say" />
-            <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {TESTIMONIALS.map((t, i) => (
-                <Reveal key={t.name} delay={i * 0.05}>
-                  <figure className="card flex h-full flex-col p-6">
-                    {t.result && <p className="font-display text-lg font-semibold text-cyan">{t.result}</p>}
-                    <blockquote className="mt-3 flex-1 leading-relaxed text-silver">&ldquo;{t.quote}&rdquo;</blockquote>
-                    <figcaption className="mt-5 text-sm"><b className="text-white">{t.name}</b><span className="block text-silver-400">{t.role}{t.company ? `, ${t.company}` : ""}</span></figcaption>
-                  </figure>
+      {/* B · AI INTELLIGENCE COMMAND CENTER */}
+      <section id="solutions" className="wrap section scroll-mt-24">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+          <Reveal>
+            <ImageFrame src="/images/command-center-hub.webp" alt="A central AI core linked to departmental workstations where AI agents handle sales, support, logistics and finance" sizes="(min-width: 1024px) 640px, 100vw" aspect="aspect-[4/3]">
+              <GlassTag className="left-4 top-4">Central orchestration engine</GlassTag>
+              <GlassTag className="bottom-4 right-4">{AGENTS.length} departments connected</GlassTag>
+            </ImageFrame>
+          </Reveal>
+          <div>
+            <SectionHeading eyebrow="AI intelligence command center" title={<>One intelligence. <span className="text-gradient">Every department.</span></>} intro="Instead of disconnected chatbots and scripts, we build one central AI system that coordinates every AI employee in your business, sharing context, following your rules and reporting back to you." />
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {COMMAND_CENTER.map((c, i) => (
+                <Reveal key={c.title} delay={i * 0.06}>
+                  <div className="card h-full p-5">
+                    <span className="icon-tile !h-10 !w-10"><Icon name={c.icon} className="h-5 w-5" strokeWidth={1.5} /></span>
+                    <h3 className="mt-4 font-display text-base font-semibold text-white">{c.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-silver-400">{c.text}</p>
+                  </div>
                 </Reveal>
               ))}
             </div>
           </div>
-        )}
-        <SectionHeading center eyebrow="Why businesses trust us" title="Low risk, by design" intro="Handing customer conversations to AI is a big decision. Here is how we make it a safe one." />
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {TRUST.map((t, i) => (
-            <Reveal key={t.title} delay={i * 0.05}>
-              <div className="card h-full p-6">
-                <span className="grid h-11 w-11 place-items-center rounded-xl border border-champagne/25 bg-champagne/[0.06] text-champagne"><Icon name={t.icon} className="h-5 w-5" strokeWidth={1.5} /></span>
-                <h3 className="mt-4 font-display text-lg font-semibold text-white">{t.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-silver-400">{t.text}</p>
-              </div>
+        </div>
+      </section>
+
+      {/* C · YOUR DIGITAL AI WORKFORCE */}
+      <section id="workforce" className="section relative scroll-mt-24 border-y border-white/[0.06] bg-night-900/50 py-24 lg:py-32">
+        <div className="grid-bg absolute inset-0 opacity-40" />
+        <div className="wrap relative">
+          <div className="grid items-end gap-10 lg:grid-cols-[1fr_1.1fr]">
+            <SectionHeading eyebrow="Your digital AI workforce" title={<>Eight AI employees. <span className="text-gradient">Zero sick days.</span></>} intro="Each AI employee is trained for one department, works around the clock in your tools and hands over to your people when a human touch is needed." />
+            <Reveal delay={0.08}>
+              <ImageFrame src="/images/ai-workforce-team.webp" alt="A team of AI employees working together in a glass office overlooking a city at night" sizes="(min-width: 1024px) 680px, 100vw" aspect="aspect-[16/8]" position="center 40%" />
+            </Reveal>
+          </div>
+          <nav aria-label="AI employees" className="mt-12 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">
+            {AGENTS.map((a, i) => (
+              <a key={a.id} href={`#agent-${a.id}`} className="card card-hover flex shrink-0 items-center gap-3 !rounded-xl px-4 py-3 text-sm font-medium text-silver hover:text-white">
+                <span className="font-mono text-xs text-cyan">{String(i + 1).padStart(2, "0")}</span>{a.name}
+              </a>
+            ))}
+          </nav>
+          <AgentShowcase />
+        </div>
+      </section>
+
+      {/* D · ENTERPRISE AUTOMATION ARCHITECTURE */}
+      <section id="architecture" className="wrap section scroll-mt-24">
+        <SectionHeading center eyebrow="Enterprise automation architecture" title={<>Everything you run, <span className="text-gradient">connected</span></>} intro="Your CRM, ERP, website, WhatsApp, email, phone system, calendars, payments, databases and external APIs all connect through one central orchestration engine, so information flows once and every system stays in sync." />
+        <Reveal className="mt-12">
+          <ImageFrame src="/images/automation-architecture.webp" alt="3D scene of a central AI engine linked by light paths to CRM, database, cloud, email, WhatsApp, phone, calendar, e-commerce and settings modules" sizes="(min-width: 1280px) 1216px, 100vw" aspect="aspect-[16/9] sm:aspect-[21/9]" fade="none">
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night-950/90 via-transparent to-transparent" />
+            <ul className="absolute inset-x-4 bottom-4 hidden flex-wrap justify-center gap-2 sm:flex" aria-label="Connected systems">
+              {SYSTEMS.map((s) => <li key={s} className="glass-tag !py-1">{s}</li>)}
+            </ul>
+          </ImageFrame>
+        </Reveal>
+        <ul className="mt-4 flex flex-wrap justify-center gap-2 sm:hidden" aria-label="Connected systems">
+          {SYSTEMS.map((s) => <li key={s} className="chip">{s}</li>)}
+        </ul>
+        <ol className="mt-10 grid gap-4 md:grid-cols-3">
+          {ARCHITECTURE_STEPS.map((s, i) => (
+            <Reveal as="li" key={s.n} delay={i * 0.06} className="card h-full p-6">
+              <span className="font-mono text-sm text-cyan">{s.n}</span>
+              <h3 className="mt-3 font-display text-xl font-semibold text-white">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-silver-400">{s.text}</p>
             </Reveal>
           ))}
+        </ol>
+      </section>
+
+      {/* E · INDUSTRY SOLUTIONS */}
+      <section id="industries" className="wrap section scroll-mt-24">
+        <div className="grid items-end gap-10 lg:grid-cols-[1fr_1fr]">
+          <SectionHeading eyebrow="Industry solutions" title={<>Built for the way <span className="text-gradient">your industry</span> works</>} intro="The same AI platform, configured for the conversations, schedules and systems of your sector." />
+          <Reveal delay={0.08}>
+            <ImageFrame src="/images/industry-solutions.webp" alt="An AI core connected to clinics, real estate, home services, e-commerce, retail, restaurants and professional offices" sizes="(min-width: 1024px) 600px, 100vw" aspect="aspect-[16/8]" />
+          </Reveal>
         </div>
-        <p className="mt-8 text-center text-sm text-silver-400">See how we think and build: <Link href="/work" className="link">Read the case studies <Icon name="arrow" className="h-4 w-4" /></Link></p>
-        <div className="mt-10 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-silver-600">Built on tools you can trust</p>
-          <ul className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-2">
-            {TOOLS.map((t) => <li key={t} className="chip !px-3.5 !py-1.5 !text-xs">{t}</li>)}
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {INDUSTRIES_SHOWCASE.map((ind, i) => (
+            <Reveal key={ind.name} delay={(i % 4) * 0.05}>
+              <Link href={ind.href} className="card group flex h-full flex-col overflow-hidden">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl">
+                  <Image src={ind.image} alt={ind.alt} fill sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover transition duration-700 ease-out-expo group-hover:scale-105" />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night-900 via-night-900/10 to-transparent" />
+                </div>
+                <div className="flex flex-1 flex-col p-5 pt-3">
+                  <h3 className="font-display text-lg font-semibold text-white">{ind.name}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-silver-400">{ind.text}</p>
+                  <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-electric-300 transition group-hover:text-white">Explore <Icon name="arrow" className="h-4 w-4 transition duration-250 ease-spring group-hover:translate-x-1" /></span>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+          <Reveal delay={0.15}>
+            <Link href={PRIMARY_CTA.href} className="card group flex h-full flex-col justify-center p-6">
+              <span className="icon-tile"><Icon name="plus" className="h-5 w-5" strokeWidth={1.5} /></span>
+              <h3 className="mt-4 font-display text-lg font-semibold text-white">Different industry?</h3>
+              <p className="mt-2 text-sm leading-relaxed text-silver-400">If your business talks to customers or moves information between systems, we can automate it.</p>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-electric-300 group-hover:text-white">Talk to us <Icon name="arrow" className="h-4 w-4" /></span>
+            </Link>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* F · SOFTWARE & TECHNOLOGY */}
+      <section id="technology" className="section relative scroll-mt-24 overflow-hidden border-y border-white/[0.06] bg-night-900/50 py-24 lg:py-32">
+        <div className="wrap relative grid items-center gap-12 lg:grid-cols-[1fr_1.15fr]">
+          <div>
+            <SectionHeading eyebrow="Software & technology" title={<>We design, integrate and <span className="text-gradient">deploy</span> the systems</>} intro="Behind every AI employee is real business software: CRMs, workflow engines, dashboards and communication platforms. We design it around your process, integrate it with what you already use and deploy it with monitoring from day one." />
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              {SOFTWARE.map((s, i) => (
+                <Reveal key={s.title} delay={i * 0.05}>
+                  <div className="flex h-full gap-3.5 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+                    <span className="icon-tile !h-9 !w-9"><Icon name={s.icon} className="h-[18px] w-[18px]" strokeWidth={1.5} /></span>
+                    <span>
+                      <span className="block text-sm font-semibold text-white">{s.title}</span>
+                      <span className="mt-1 block text-xs leading-relaxed text-silver-400">{s.text}</span>
+                    </span>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+          <Reveal delay={0.08}>
+            <ImageFrame src="/images/software-showcase.webp" alt="Business software screens: CRM, workflow automation, analytics, customer communications, website builder and AI agent monitoring" sizes="(min-width: 1024px) 680px, 100vw" aspect="aspect-[4/3]" fade="none" />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* G · SERVICES */}
+      <section id="services" className="wrap section scroll-mt-24">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeading eyebrow="Services" title="Everything you need to automate, under one roof" intro="From a single workflow to a complete AI workforce, delivered by one team from strategy to support." />
+          <Link href="/services" className="btn-ghost shrink-0">All services <Icon name="arrow" className="h-4 w-4" /></Link>
+        </div>
+        <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+          <div className="hidden lg:block">
+            <div className="sticky top-28">
+              <ImageFrame src="/images/team-collaboration.webp" alt="A team of AI specialists collaborating at workstations with holographic dashboards" sizes="480px" aspect="aspect-[3/4]" position="55% center" />
+            </div>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {SERVICES_LIST.map((s, i) => (
+              <Reveal as="li" key={s.title} delay={(i % 2) * 0.05}>
+                <Link href="/services" className="card group flex h-full gap-4 p-5">
+                  <span className="icon-tile !h-10 !w-10"><Icon name={s.icon} className="h-5 w-5" strokeWidth={1.5} /></span>
+                  <span className="flex-1">
+                    <span className="block font-semibold text-white">{s.title}</span>
+                    <span className="mt-1 block text-sm text-silver-400">{s.text}</span>
+                  </span>
+                  <Icon name="arrow" className="mt-0.5 h-4 w-4 shrink-0 text-silver-600 transition group-hover:translate-x-1 group-hover:text-cyan" />
+                </Link>
+              </Reveal>
+            ))}
           </ul>
         </div>
       </section>
 
-      {/* 10 · PROCESS — make the next step feel small and safe */}
-      <section className="wrap section">
-        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+      {/* H · CLIENTS & PORTFOLIO — names only; no client screenshots */}
+      <section id="clients" className="wrap section scroll-mt-24">
+        <SectionHeading center eyebrow="Clients & portfolio" title={<>Trusted by businesses on <span className="text-gradient">four continents</span></>} intro="Clinics, real estate, accounting and professional-services firms in the USA, UAE, Slovenia, Australia and Pakistan rely on our automation systems. Client interfaces stay private; our case studies show how we work." />
+        <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {CLIENTS.map((c, i) => (
+            <Reveal as="li" key={c.name} delay={(i % 4) * 0.05}>
+              <div className="card flex h-full flex-col justify-between p-6">
+                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-champagne">{c.sector}</span>
+                <span className="mt-6 font-display text-lg font-semibold leading-snug text-white">{c.name}</span>
+                <span className="mt-3 flex items-center gap-1.5 text-sm text-silver"><Icon name="globe" className="h-4 w-4 shrink-0 text-cyan" />{c.location}</span>
+              </div>
+            </Reveal>
+          ))}
+          <Reveal as="li" delay={0.15}>
+            <Link href="/work" className="card group flex h-full flex-col justify-between !border-electric/25 !bg-electric/[0.06] p-6">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-electric-300">Portfolio</span>
+              <span className="mt-6 inline-flex items-center gap-2 font-display text-lg font-semibold text-white">Read our case studies <Icon name="arrow" className="h-4 w-4 transition group-hover:translate-x-1" /></span>
+            </Link>
+          </Reveal>
+        </ul>
+        <p className="mt-6 text-center text-sm text-silver-400">Want to see it working first? <Link href="/demos" className="link">Try our live demos <Icon name="arrow" className="h-4 w-4" /></Link></p>
+      </section>
+
+      {/* I · HOW WE WORK */}
+      <section id="process" className="wrap section scroll-mt-24">
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <SectionHeading eyebrow="How we work" title="From free demo to live system, without surprises" intro="You always know what is being built, what it costs and when it goes live. We work async-first, with written updates and recorded demos." />
-            <Link href={PRIMARY_CTA.href} className="btn-primary btn-lg mt-8">Start with step 1, free <Icon name="arrow" className="h-4 w-4" /></Link>
+            <SectionHeading eyebrow="How we work" title={<>Four steps from idea to <span className="text-gradient">intelligent operations</span></>} intro="A clear, low-risk process. You always know what is being built, what it costs and when it goes live." />
+            <ol className="mt-10 space-y-4">
+              {PROCESS_STEPS.map((p, i) => (
+                <Reveal as="li" key={p.n} delay={i * 0.06} className="card flex gap-5 p-5">
+                  <span className="font-display text-3xl font-semibold text-transparent [-webkit-text-stroke:1px_rgba(79,216,247,.6)]">{p.n}</span>
+                  <span>
+                    <span className="block font-display text-lg font-semibold text-white">{p.title}</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-silver-400">{p.text}</span>
+                  </span>
+                </Reveal>
+              ))}
+            </ol>
           </div>
-          <ol className="grid gap-4 sm:grid-cols-2">
-            {PROCESS.map((p, i) => (
-              <Reveal key={p.n} delay={i * 0.06}>
-                <li className="card h-full p-6">
-                  <span className="font-display text-3xl font-semibold text-transparent [-webkit-text-stroke:1px_rgba(61,216,255,.6)]">{p.n}</span>
-                  <h3 className="mt-3 font-display text-lg font-semibold text-white">{p.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-silver-400">{p.text}</p>
-                </li>
-              </Reveal>
-            ))}
-          </ol>
+          <Reveal delay={0.08}>
+            <ImageFrame src="/images/strategy-analytics.webp" alt="AI strategist reviewing funnels, documents, analytics and a world map on holographic screens" sizes="(min-width: 1024px) 640px, 100vw" aspect="aspect-[4/5]" position="30% center">
+              <GlassTag className="bottom-4 left-4">Monitored after launch</GlassTag>
+            </ImageFrame>
+          </Reveal>
         </div>
       </section>
 
-      {/* 11 · FAQ — answer objections before they become reasons to leave */}
+      {/* FAQ — objections answered before the final ask */}
       <section className="wrap section" id="faq">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
@@ -348,17 +324,18 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* 12 · FINAL CTA — restate the stakes, repeat the offer, remove the risk */}
+      {/* J · FINAL CTA */}
       <section className="wrap section">
-        <div className="relative overflow-hidden rounded-3xl border border-cyan/20 bg-gradient-to-br from-electric/25 via-night-800 to-night-900 p-8 sm:p-14">
-          <NeuralBg density={24} className="opacity-60" />
-          <div className="relative grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <div className="relative overflow-hidden rounded-3xl border border-cyan/20">
+          <Image src="/images/hero-ai-headquarters.webp" alt="" fill sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover object-[70%_center]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-night-950 via-night-950/90 to-night-950/40" />
+          <div className="relative grid items-center gap-8 p-8 sm:p-14 lg:grid-cols-[1.4fr_1fr]">
             <div>
-              <span className="badge-premium">Free custom demo · no obligation</span>
-              <h2 className="h-display mt-5 text-display-md">Every unanswered message is a customer choosing someone else.</h2>
-              <p className="mt-4 max-w-xl text-silver">Tell us about your business. We'll show you a demo of how an AI front desk would work for you, plus a fixed quote. No obligation, no pressure.</p>
+              <span className="badge-premium">Consultation · no obligation</span>
+              <h2 className="h-display mt-5 text-display-md">Ready to put your business on autopilot?</h2>
+              <p className="mt-4 max-w-xl text-silver">Tell us which departments take the most time today. We'll map what can be automated, show you how it would work and send a fixed written quote.</p>
               <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-silver">
-                {["Free custom demo", "Fixed price before work starts", "A reply, usually within one business day"].map((t) => (
+                {["Free consultation", "Fixed price before work starts", "A reply, usually within one business day"].map((t) => (
                   <li key={t} className="flex items-center gap-2"><Icon name="check" className="h-4 w-4 text-cyan" />{t}</li>
                 ))}
               </ul>
